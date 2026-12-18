@@ -6,62 +6,67 @@
 <title>StudyFlow</title>
 <style>
   :root {
-    --bg: #f8f9fa;
+    --bg: #f6f7f9;
     --card: #ffffff;
     --border: #e5e7eb;
     --text: #111827;
     --muted: #6b7280;
     --accent: #111827;
     --blue: #2563eb;
-    --green: #059669;
+    --blue-soft: #eff6ff;
     --red: #dc2626;
-    --radius: 8px;
+    --radius: 10px;
+    --sidebar: 220px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", sans-serif;
     background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
-    padding-bottom: 60px;
-  }
-  .wrap { max-width: 780px; margin: 0 auto; padding: 20px 16px; }
-
-  /* Header & Nav */
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 18px; gap: 12px; flex-wrap: wrap;
-  }
-  .logo { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
-  nav {
-    display: flex; gap: 2px; background: #eceef1; padding: 3px;
-    border-radius: var(--radius); overflow-x: auto;
-  }
-  nav button {
-    border: none; background: transparent; padding: 6px 12px; border-radius: 6px;
-    font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap;
-  }
-  nav button.active {
-    background: var(--card); color: var(--text); font-weight: 600;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    display: flex; min-height: 100vh;
   }
 
-  /* Mini Timer Bar */
-  .timer-bar {
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 10px 16px; margin-bottom: 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar); background: var(--card); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 18px 12px; position: fixed; top: 0; bottom: 0; left: 0; z-index: 20;
   }
-  .timer-display { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .timer-btns { display: flex; gap: 6px; align-items: center; }
+  .logo { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; padding: 0 10px 18px; }
+  .nav-btn {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border: none; background: transparent; border-radius: 7px;
+    font-size: 13.5px; font-weight: 500; color: var(--muted); cursor: pointer;
+    text-align: left; margin-bottom: 2px;
+  }
+  .nav-btn:hover { background: #f3f4f6; color: var(--text); }
+  .nav-btn.active { background: #f3f4f6; color: var(--text); font-weight: 600; }
+  .nav-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; }
+  .side-foot { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 2px; }
 
-  /* Common UI */
-  .view { display: none; }
-  .view.active { display: block; }
+  /* Main */
+  .main { margin-left: var(--sidebar); flex: 1; padding: 24px 28px; max-width: 1060px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+  .page-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+
+  /* Cards & Grid */
+  .home-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
   .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
   }
-  .card-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
 
+  /* Timer Bar */
+  .timer-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 16px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .t-time { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* Form & Buttons */
   input, select, textarea, button { font-family: inherit; font-size: 13.5px; color: var(--text); }
   .input {
     height: 34px; padding: 0 10px; border: 1px solid var(--border);
@@ -75,29 +80,41 @@
   .btn:hover { background: #f3f4f6; }
   .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
   .btn-primary:hover { background: #374151; }
-  .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+  .btn-sm { height: 28px; padding: 0 9px; font-size: 12px; }
   .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
   .btn-ghost:hover { background: #f3f4f6; color: var(--red); }
 
-  .add-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-  .add-row .grow { flex: 1; min-width: 140px; }
+  .add-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 130px; }
 
   .item-row {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 9px 0; border-bottom: 1px solid var(--border); gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px;
   }
   .item-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .item-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
   .item-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
   .done-text { text-decoration: line-through; color: var(--muted); }
   .meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
-
-  /* Calendar */
-  .cal-group { margin-bottom: 14px; }
-  .cal-date { font-size: 12px; font-weight: 700; color: var(--blue); margin-bottom: 4px; }
+  /* Month Calendar Grid */
+  .cal-layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; align-items: start; }
+  .cal-head { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+  .cal-cell {
+    min-height: 76px; padding: 5px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    cursor: pointer; background: var(--card); transition: background 0.1s;
+  }
+  .cal-cell:hover { background: #f9fafb; }
+  .cal-cell.dim { background: #fafafa; color: #b5b9c0; }
+  .cal-cell.selected { background: var(--blue-soft); box-shadow: inset 0 0 0 1.5px var(--blue); }
+  .cal-num { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  .cal-num.today { color: var(--blue); }
+  .cal-dot-item {
+    font-size: 10.5px; background: #f3f4f6; border-left: 2px solid var(--blue);
+    padding: 1px 4px; border-radius: 3px; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
 
   /* Submissions */
   .chip {
@@ -110,119 +127,191 @@
 
   /* Memo */
   textarea.memo-box {
-    width: 100%; min-height: 280px; padding: 12px; border: 1px solid var(--border);
-    border-radius: 6px; resize: vertical; line-height: 1.7; background: var(--card);
+    width: 100%; min-height: 360px; padding: 14px; border: 1px solid var(--border);
+    border-radius: 8px; resize: vertical; line-height: 1.7; background: var(--card);
   }
 
-  .footer {
-    margin-top: 24px; display: flex; justify-content: flex-end; gap: 8px;
+  /* Mobile */
+  .menu-btn { display: none; }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.25); z-index: 15; }
+  @media (max-width: 820px) {
+    .sidebar { transform: translateX(-100%); transition: transform 0.2s; }
+    .sidebar.open { transform: translateX(0); }
+    .overlay.open { display: block; }
+    .main { margin-left: 0; padding: 16px; }
+    .menu-btn { display: inline-flex; }
+    .home-grid, .cal-layout { grid-template-columns: 1fr; }
+    .cal-cell { min-height: 58px; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+
+<div class="overlay" id="overlay" onclick="toggleSide(false)"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div>
     <div class="logo">StudyFlow</div>
-    <nav>
-      <button class="active" onclick="tab('tasks', this)">タスク</button>
-      <button onclick="tab('cal', this)">カレンダー</button>
-      <button onclick="tab('sub', this)">提出物</button>
-      <button onclick="tab('bag', this)">持ち物</button>
-      <button onclick="tab('memo', this)">メモ</button>
-    </nav>
-  </header>
-
-  <!-- Simple Timer -->
-  <div class="timer-bar">
-    <div style="display:flex; align-items:center; gap:12px;">
-      <span class="meta">タイマー</span>
-      <span class="timer-display" id="tDisp">25:00</span>
-    </div>
-    <div class="timer-btns">
-      <button class="btn btn-sm" onclick="setT(15)">15分</button>
-      <button class="btn btn-sm" onclick="setT(25)">25分</button>
-      <button class="btn btn-sm btn-primary" id="tBtn" onclick="toggleT()">開始</button>
-      <button class="btn btn-sm" onclick="resetT()">リセット</button>
-    </div>
+    <button class="nav-btn active" data-p="home" onclick="go('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      ホーム
+    </button>
+    <button class="nav-btn" data-p="cal" onclick="go('cal')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      カレンダー
+    </button>
+    <button class="nav-btn" data-p="sub" onclick="go('sub')">
+      <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      提出物
+    </button>
+    <button class="nav-btn" data-p="memo" onclick="go('memo')">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      メモ
+    </button>
   </div>
+  <div class="side-foot">
+    <button class="nav-btn" onclick="exportJson()">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      バックアップ保存
+    </button>
+    <label class="nav-btn" style="cursor:pointer;">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      データ復元
+      <input type="file" accept=".json" style="display:none;" onchange="importJson(event)">
+    </label>
+  </div>
+</aside>
 
-  <!-- 1. TASKS -->
-  <section id="v-tasks" class="view active">
-    <div class="card">
-      <div class="card-title">タスクを追加</div>
-      <div class="add-row">
-        <input class="input grow" id="taskTitle" placeholder="例: 数学ワーク P.10-15">
-        <input class="input" id="taskDue" type="date" style="width:140px;">
-        <button class="btn btn-primary" onclick="addTask()">追加</button>
+<main class="main">
+  <!-- PAGE: HOME -->
+  <section id="p-home" class="page active">
+    <div class="page-head">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="btn btn-sm menu-btn" onclick="toggleSide(true)">メニュー</button>
+        <h1 class="page-title">ホーム</h1>
       </div>
-      <div id="taskList"></div>
+      <span class="meta" id="todayLabel"></span>
+    </div>
+
+    <div class="timer-bar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="meta">タイマー</span>
+        <span class="t-time" id="tDisp">25:00</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm" onclick="setT(15)">15分</button>
+        <button class="btn btn-sm" onclick="setT(25)">25分</button>
+        <button class="btn btn-sm btn-primary" id="tBtn" onclick="toggleT()">開始</button>
+        <button class="btn btn-sm" onclick="resetT()">リセット</button>
+      </div>
+    </div>
+
+    <div class="home-grid">
+      <div class="card">
+        <div class="card-title">タスク</div>
+        <div class="add-row">
+          <input class="input grow" id="taskTitle" placeholder="やることを追加...">
+          <input class="input" id="taskDue" type="date" style="width:134px;">
+          <button class="btn btn-primary" onclick="addTask()">追加</button>
+        </div>
+        <div id="taskList"></div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>今日の予定</span>
+            <button class="btn btn-sm btn-ghost" onclick="go('cal')">カレンダーへ</button>
+          </div>
+          <div id="todayEvents"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>持っていくもの</span>
+            <select class="input" id="bagDay" style="width:84px; height:26px; font-size:12px;" onchange="renderBag()">
+              <option value="1">月曜</option><option value="2">火曜</option><option value="3">水曜</option>
+              <option value="4">木曜</option><option value="5">金曜</option><option value="6">土曜</option>
+            </select>
+          </div>
+          <div class="add-row">
+            <input class="input grow" id="bagText" style="height:30px;" placeholder="体操服、ワークなど">
+            <button class="btn btn-sm" onclick="addBag()">追加</button>
+          </div>
+          <div id="bagList"></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- 2. CALENDAR -->
-  <section id="v-cal" class="view">
-    <div class="card">
-      <div class="card-title">予定を追加</div>
-      <div class="add-row">
-        <input class="input" id="calDate" type="date" style="width:140px;">
-        <input class="input" id="calTime" type="time" style="width:110px;">
-        <input class="input grow" id="calTitle" placeholder="予定（例: 塾、テスト、提出日）">
-        <button class="btn btn-primary" onclick="addEvent()">追加</button>
+  <!-- PAGE: CALENDAR -->
+  <section id="p-cal" class="page">
+    <div class="page-head">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="btn btn-sm menu-btn" onclick="toggleSide(true)">メニュー</button>
+        <h1 class="page-title" id="calMonthTitle">カレンダー</h1>
       </div>
-      <div id="calList"></div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm" onclick="moveMonth(-1)">前月</button>
+        <button class="btn btn-sm" onclick="calYear=new Date().getFullYear(); calMonth=new Date().getMonth(); selDate=todayStr(); renderCal();">今月</button>
+        <button class="btn btn-sm" onclick="moveMonth(1)">次月</button>
+      </div>
+    </div>
+
+    <div class="cal-layout">
+      <div class="card" style="padding:12px;">
+        <div class="cal-head"><div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="selDateTitle"></span> の予定</div>
+        <div class="add-row">
+          <input class="input" id="calTime" type="time" style="width:96px;">
+          <input class="input grow" id="calTitle" placeholder="予定を追加...">
+          <button class="btn btn-primary btn-sm" style="height:34px;" onclick="addEvent()">追加</button>
+        </div>
+        <div id="selEventList"></div>
+      </div>
     </div>
   </section>
 
-  <!-- 3. SUBMISSIONS -->
-  <section id="v-sub" class="view">
+  <!-- PAGE: SUBMISSIONS -->
+  <section id="p-sub" class="page">
+    <div class="page-head">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="btn btn-sm menu-btn" onclick="toggleSide(true)">メニュー</button>
+        <h1 class="page-title">提出物</h1>
+      </div>
+    </div>
     <div class="card">
-      <div class="card-title">提出物（状態をクリックで切替）</div>
       <div class="add-row">
         <input class="input" id="subSubj" placeholder="教科" style="width:100px;">
         <input class="input grow" id="subTitle" placeholder="提出物名（例: 英語プリント）">
-        <input class="input" id="subDue" type="date" style="width:140px;">
+        <input class="input" id="subDue" type="date" style="width:136px;">
         <button class="btn btn-primary" onclick="addSub()">追加</button>
       </div>
       <div id="subList"></div>
     </div>
   </section>
 
-  <!-- 4. BELONGINGS -->
-  <section id="v-bag" class="view">
-    <div class="card">
-      <div class="card-title">持っていくもの</div>
-      <div class="add-row">
-        <select class="input" id="bagDay" style="width:100px;" onchange="renderBag()">
-          <option value="1">月曜</option><option value="2">火曜</option><option value="3">水曜</option>
-          <option value="4">木曜</option><option value="5">金曜</option><option value="6">土曜</option>
-        </select>
-        <input class="input grow" id="bagText" placeholder="例: 体操服、ワーク">
-        <button class="btn btn-primary" onclick="addBag()">追加</button>
+  <!-- PAGE: MEMO -->
+  <section id="p-memo" class="page">
+    <div class="page-head">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="btn btn-sm menu-btn" onclick="toggleSide(true)">メニュー</button>
+        <h1 class="page-title">メモ</h1>
       </div>
-      <div id="bagList"></div>
+      <span class="meta" id="memoSaved">自動保存</span>
     </div>
+    <textarea class="memo-box" id="memoInput" placeholder="自由にメモを書けます..." oninput="saveMemo()"></textarea>
   </section>
-
-  <!-- 5. MEMO -->
-  <section id="v-memo" class="view">
-    <div class="card">
-      <div class="card-title" style="display:flex; justify-content:space-between;">
-        <span>メモ（自動保存）</span>
-        <span id="memoSaved" style="font-weight:400;"></span>
-      </div>
-      <textarea class="memo-box" id="memoInput" placeholder="自由にメモを書けます..." oninput="saveMemo()"></textarea>
-    </div>
-  </section>
-
-  <div class="footer">
-    <button class="btn btn-sm btn-ghost" onclick="exportJson()">バックアップ保存</button>
-    <label class="btn btn-sm btn-ghost" style="cursor:pointer;">復元<input type="file" accept=".json" style="display:none;" onchange="importJson(event)"></label>
-  </div>
-</div>
+</main>
 
 <script>
-const KEY = 'studyflow_simple_v1';
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const KEY = 'studyflow_v3';
+const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayStr = () => fmt(new Date());
 
 let db = (() => {
   try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
@@ -233,36 +322,40 @@ let db = (() => {
   bags: { 1: [{ text: '体操服', done: false }], 2: [], 3: [], 4: [], 5: [], 6: [] },
   memo: ''
 };
-
 const save = () => localStorage.setItem(KEY, JSON.stringify(db));
 
-function tab(name, btn) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById('v-' + name).classList.add('active');
-  btn.classList.add('active');
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selDate = todayStr();
+
+/* Nav */
+function toggleSide(open) {
+  document.getElementById('sidebar').classList.toggle('open', open);
+  document.getElementById('overlay').classList.toggle('open', open);
+}
+function go(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.getElementById('p-' + p).classList.add('active');
+  document.querySelectorAll('.nav-btn[data-p]').forEach(b => b.classList.toggle('active', b.dataset.p === p));
+  toggleSide(false);
+  if (p === 'home') { renderTasks(); renderTodayEvents(); renderBag(); }
+  if (p === 'cal') renderCal();
+  if (p === 'sub') renderSubs();
 }
 
 /* Timer */
 let tBase = 1500, tRem = 1500, tId = null;
 const drawT = () => {
-  const m = String(Math.floor(tRem / 60)).padStart(2, '0');
-  const s = String(tRem % 60).padStart(2, '0');
-  document.getElementById('tDisp').textContent = `${m}:${s}`;
+  document.getElementById('tDisp').textContent = `${String(Math.floor(tRem/60)).padStart(2,'0')}:${String(tRem%60).padStart(2,'0')}`;
 };
-function setT(min) {
-  clearInterval(tId); tId = null;
-  tBase = min * 60; tRem = tBase;
-  document.getElementById('tBtn').textContent = '開始';
-  drawT();
-}
+function setT(m) { clearInterval(tId); tId = null; tBase = m * 60; tRem = tBase; document.getElementById('tBtn').textContent = '開始'; drawT(); }
 function toggleT() {
   const btn = document.getElementById('tBtn');
   if (tId) { clearInterval(tId); tId = null; btn.textContent = '再開'; return; }
   btn.textContent = '停止';
   tId = setInterval(() => {
     if (tRem > 0) { tRem--; drawT(); }
-    else { clearInterval(tId); tId = null; btn.textContent = '開始'; alert('時間になりました！'); }
+    else { clearInterval(tId); tId = null; btn.textContent = '開始'; alert('時間になりました'); }
   }, 1000);
 }
 function resetT() { clearInterval(tId); tId = null; tRem = tBase; document.getElementById('tBtn').textContent = '開始'; drawT(); }
@@ -283,69 +376,15 @@ function renderTasks() {
         <input type="checkbox" ${t.done ? 'checked' : ''} onchange="tToggle(${t.id})">
         <span class="${t.done ? 'done-text' : ''}">${t.title}</span>
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
+      <div style="display:flex; align-items:center; gap:6px;">
         <span class="meta">${t.due ? t.due.slice(5) : ''}</span>
-        <button class="btn btn-sm btn-ghost" onclick="tDel(${t.id})">削除</button>
+        <button class="btn btn-sm btn-ghost" onclick="tDel(${t.id})">✕</button>
       </div>
     </div>
   `).join('') || '<div class="meta">タスクはありません</div>';
 }
 function tToggle(id) { const t = db.tasks.find(x => x.id === id); if (t) t.done = !t.done; save(); renderTasks(); }
 function tDel(id) { db.tasks = db.tasks.filter(x => x.id !== id); save(); renderTasks(); }
-
-/* Calendar */
-function addEvent() {
-  const title = document.getElementById('calTitle').value.trim();
-  const date = document.getElementById('calDate').value || todayStr();
-  if (!title) return;
-  db.events.push({ id: Date.now(), date, time: document.getElementById('calTime').value, title });
-  document.getElementById('calTitle').value = '';
-  save(); renderCal();
-}
-function renderCal() {
-  const groups = {};
-  [...db.events].sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))
-    .forEach(e => (groups[e.date] ||= []).push(e));
-  document.getElementById('calList').innerHTML = Object.entries(groups).map(([date, list]) => `
-    <div class="cal-group">
-      <div class="cal-date">${date}</div>
-      ${list.map(e => `
-        <div class="item-row">
-          <div class="item-left"><span class="meta">${e.time || '--:--'}</span><span>${e.title}</span></div>
-          <button class="btn btn-sm btn-ghost" onclick="eDel(${e.id})">削除</button>
-        </div>
-      `).join('')}
-    </div>
-  `).join('') || '<div class="meta">予定はありません</div>';
-}
-function eDel(id) { db.events = db.events.filter(x => x.id !== id); save(); renderCal(); }
-
-/* Submissions */
-function addSub() {
-  const title = document.getElementById('subTitle').value.trim();
-  if (!title) return;
-  db.subs.push({ id: Date.now(), subj: document.getElementById('subSubj').value.trim() || '教科', title, due: document.getElementById('subDue').value, st: 0 });
-  document.getElementById('subTitle').value = '';
-  save(); renderSubs();
-}
-function renderSubs() {
-  const lbl = ['未着手', '進行中', '提出済'];
-  document.getElementById('subList').innerHTML = db.subs.map(s => `
-    <div class="item-row">
-      <div class="item-left">
-        <span class="chip s${s.st}" onclick="sCycle(${s.id})">${lbl[s.st]}</span>
-        <span class="meta">${s.subj}</span>
-        <span>${s.title}</span>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span class="meta">${s.due ? s.due.slice(5) : ''}</span>
-        <button class="btn btn-sm btn-ghost" onclick="sDel(${s.id})">削除</button>
-      </div>
-    </div>
-  `).join('') || '<div class="meta">提出物はありません</div>';
-}
-function sCycle(id) { const s = db.subs.find(x => x.id === id); if (s) s.st = (s.st + 1) % 3; save(); renderSubs(); }
-function sDel(id) { db.subs = db.subs.filter(x => x.id !== id); save(); renderSubs(); }
 
 /* Belongings */
 function addBag() {
@@ -365,12 +404,92 @@ function renderBag() {
         <input type="checkbox" ${b.done ? 'checked' : ''} onchange="bToggle('${d}', ${i})">
         <span class="${b.done ? 'done-text' : ''}">${b.text}</span>
       </div>
-      <button class="btn btn-sm btn-ghost" onclick="bDel('${d}', ${i})">削除</button>
+      <button class="btn btn-sm btn-ghost" onclick="bDel('${d}', ${i})">✕</button>
     </div>
-  `).join('') || '<div class="meta">持ち物は登録されていません</div>';
+  `).join('') || '<div class="meta">持ち物の登録なし</div>';
 }
 function bToggle(d, i) { db.bags[d][i].done = !db.bags[d][i].done; save(); renderBag(); }
 function bDel(d, i) { db.bags[d].splice(i, 1); save(); renderBag(); }
+
+/* Calendar */
+function moveMonth(dir) {
+  calMonth += dir;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCal();
+}
+function renderCal() {
+  document.getElementById('calMonthTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
+  const first = new Date(calYear, calMonth, 1);
+  const start = new Date(first); start.setDate(1 - first.getDay());
+  const today = todayStr();
+
+  let html = '';
+  for (let i = 0; i < 42; i++) {
+    const c = new Date(start); c.setDate(start.getDate() + i);
+    const ds = fmt(c);
+    const evs = db.events.filter(e => e.date === ds);
+    html += `<div class="cal-cell ${c.getMonth() !== calMonth ? 'dim' : ''} ${ds === selDate ? 'selected' : ''}" onclick="selDate='${ds}'; renderCal();">
+      <div class="cal-num ${ds === today ? 'today' : ''}">${c.getDate()}</div>
+      ${evs.slice(0, 2).map(e => `<div class="cal-dot-item">${e.time ? e.time + ' ' : ''}${e.title}</div>`).join('')}
+      ${evs.length > 2 ? `<div class="meta" style="font-size:10px;">+${evs.length - 2}件</div>` : ''}
+    </div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+
+  document.getElementById('selDateTitle').textContent = selDate.slice(5).replace('-', '/');
+  const list = db.events.filter(e => e.date === selDate).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  document.getElementById('selEventList').innerHTML = list.map(e => `
+    <div class="item-row">
+      <div class="item-left"><span class="meta">${e.time || '--:--'}</span><span>${e.title}</span></div>
+      <button class="btn btn-sm btn-ghost" onclick="eDel(${e.id})">✕</button>
+    </div>
+  `).join('') || '<div class="meta">予定はありません</div>';
+}
+function renderTodayEvents() {
+  const list = db.events.filter(e => e.date === todayStr()).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  document.getElementById('todayEvents').innerHTML = list.map(e => `
+    <div class="item-row">
+      <div class="item-left"><span class="meta">${e.time || '--:--'}</span><span>${e.title}</span></div>
+      <button class="btn btn-sm btn-ghost" onclick="eDel(${e.id})">✕</button>
+    </div>
+  `).join('') || '<div class="meta">今日の予定はありません</div>';
+}
+function addEvent() {
+  const title = document.getElementById('calTitle').value.trim();
+  if (!title) return;
+  db.events.push({ id: Date.now(), date: selDate, time: document.getElementById('calTime').value, title });
+  document.getElementById('calTitle').value = '';
+  save(); renderCal(); renderTodayEvents();
+}
+function eDel(id) { db.events = db.events.filter(x => x.id !== id); save(); renderCal(); renderTodayEvents(); }
+
+/* Submissions */
+function addSub() {
+  const title = document.getElementById('subTitle').value.trim();
+  if (!title) return;
+  db.subs.push({ id: Date.now(), subj: document.getElementById('subSubj').value.trim() || '教科', title, due: document.getElementById('subDue').value, st: 0 });
+  document.getElementById('subTitle').value = '';
+  save(); renderSubs();
+}
+function renderSubs() {
+  const lbl = ['未着手', '進行中', '提出済'];
+  document.getElementById('subList').innerHTML = db.subs.map(s => `
+    <div class="item-row">
+      <div class="item-left">
+        <span class="chip s${s.st}" onclick="sCycle(${s.id})">${lbl[s.st]}</span>
+        <span class="meta">${s.subj}</span>
+        <span>${s.title}</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="meta">${s.due ? s.due.slice(5) : ''}</span>
+        <button class="btn btn-sm btn-ghost" onclick="sDel(${s.id})">✕</button>
+      </div>
+    </div>
+  `).join('') || '<div class="meta">提出物はありません</div>';
+}
+function sCycle(id) { const s = db.subs.find(x => x.id === id); if (s) s.st = (s.st + 1) % 3; save(); renderSubs(); }
+function sDel(id) { db.subs = db.subs.filter(x => x.id !== id); save(); renderSubs(); }
 
 /* Memo */
 function saveMemo() {
@@ -389,22 +508,20 @@ function exportJson() {
 function importJson(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = ev => {
-    try { db = JSON.parse(ev.target.result); save(); location.reload(); }
-    catch { alert('読み込みに失敗しました'); }
-  };
+  r.onload = ev => { try { db = JSON.parse(ev.target.result); save(); location.reload(); } catch { alert('読み込みに失敗しました'); } };
   r.readAsText(f);
 }
 
 /* Init */
+const now = new Date();
+const w = ['日','月','火','水','木','金','土'];
+document.getElementById('todayLabel').textContent = `${now.getMonth()+1}月${now.getDate()}日（${w[now.getDay()]}）`;
 document.getElementById('taskDue').value = todayStr();
-document.getElementById('calDate').value = todayStr();
 document.getElementById('subDue').value = todayStr();
-const dow = new Date().getDay();
-if (dow >= 1 && dow <= 6) document.getElementById('bagDay').value = String(dow);
+if (now.getDay() >= 1 && now.getDay() <= 6) document.getElementById('bagDay').value = String(now.getDay());
 document.getElementById('memoInput').value = db.memo || '';
 
-renderTasks(); renderCal(); renderSubs(); renderBag(); drawT();
+renderTasks(); renderTodayEvents(); renderBag(); renderCal(); renderSubs(); drawT();
 </script>
 </body>
 </html>
