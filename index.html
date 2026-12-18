@@ -3,2165 +3,408 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StudyFlow - 生徒向けタスク＆スケジュール管理</title>
+<title>StudyFlow</title>
 <style>
   :root {
-    --bg: #f4f6fb;
-    --surface: #ffffff;
-    --surface-sub: #f8fafc;
-    --border: #e2e8f0;
-    --text: #1e293b;
-    --text-muted: #64748b;
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
-    --primary-soft: #eef2ff;
-    --danger: #ef4444;
-    --danger-soft: #fef2f2;
-    --warning: #f59e0b;
-    --warning-soft: #fffbeb;
-    --success: #10b981;
-    --success-soft: #ecfdf5;
-    --sidebar-w: 240px;
-    --header-h: 60px;
-    --radius: 12px;
-    --radius-sm: 8px;
-    --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.12);
-    --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #111827;
+    --blue: #2563eb;
+    --green: #059669;
+    --red: #dc2626;
+    --radius: 8px;
   }
-
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    height: 100vh;
-    overflow: hidden;
-    display: flex;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5;
+    padding-bottom: 60px;
   }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 20px 16px; }
 
-  /* Animations */
-  @keyframes fadeSlideUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes popIn {
-    from { opacity: 0; transform: scale(0.96); }
-    to { opacity: 1; transform: scale(1); }
-  }
-  @keyframes pulseGlow {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.25); }
-    50% { box-shadow: 0 0 0 6px rgba(79, 70, 229, 0); }
-  }
-
-  .view-panel { display: none; animation: fadeSlideUp 0.26s ease forwards; height: 100%; }
-  .view-panel.active { display: flex; flex-direction: column; }
-
-  button, input, select, textarea {
-    font-family: inherit;
-    font-size: 14px;
-    color: var(--text);
-  }
-
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-    background: var(--surface); cursor: pointer; font-weight: 600; font-size: 13px;
-    transition: transform 0.12s ease, background var(--transition), border-color var(--transition), box-shadow var(--transition);
-    white-space: nowrap;
-  }
-  .btn:hover { background: var(--surface-sub); border-color: #cbd5e1; transform: translateY(-1px); }
-  .btn:active { transform: translateY(0) scale(0.98); }
-  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-  .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
-  .btn-danger:hover { background: #fee2e2; }
-  .btn-sm { padding: 5px 10px; font-size: 12px; }
-  .btn-icon { padding: 7px; }
-
-  /* Sidebar */
-  .sidebar {
-    width: var(--sidebar-w);
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 18px 14px;
-    z-index: 40;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    flex-shrink: 0;
-  }
-  .brand {
-    display: flex; align-items: center; gap: 10px;
-    padding: 4px 10px 18px;
-    font-weight: 800; font-size: 18px; color: var(--primary);
-    letter-spacing: -0.02em;
-  }
-  .brand-logo {
-    width: 30px; height: 30px; border-radius: 8px;
-    background: linear-gradient(135deg, #4f46e5, #818cf8);
-    color: #fff; display: grid; place-items: center; font-size: 16px;
-  }
-  .nav-group-label {
-    font-size: 11px; font-weight: 700; color: var(--text-muted);
-    padding: 10px 12px 6px; letter-spacing: 0.05em;
-  }
-  .nav-item {
-    width: 100%; display: flex; align-items: center; gap: 10px;
-    padding: 10px 12px; border-radius: var(--radius-sm);
-    border: none; background: transparent; color: var(--text-muted);
-    font-weight: 600; font-size: 14px; cursor: pointer; text-align: left;
-    transition: all var(--transition); margin-bottom: 3px;
-  }
-  .nav-item:hover { background: var(--surface-sub); color: var(--text); }
-  .nav-item.active { background: var(--primary-soft); color: var(--primary); }
-  .sidebar-overlay {
-    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35);
-    z-index: 35; backdrop-filter: blur(2px);
-  }
-
-  /* Main Layout */
-  .main-wrap {
-    flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh;
-  }
-  .topbar {
-    height: var(--header-h); background: var(--surface); border-bottom: 1px solid var(--border);
+  /* Header & Nav */
+  header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0 20px; gap: 12px; flex-shrink: 0;
+    margin-bottom: 18px; gap: 12px; flex-wrap: wrap;
   }
-  .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .menu-toggle { display: none; }
-  .page-title { font-size: 17px; font-weight: 700; white-space: nowrap; }
-  .today-chip {
-    font-size: 12px; color: var(--text-muted); background: var(--surface-sub);
-    padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border);
+  .logo { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  nav {
+    display: flex; gap: 2px; background: #eceef1; padding: 3px;
+    border-radius: var(--radius); overflow-x: auto;
   }
-  .exam-badge {
-    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
-    background: var(--warning-soft); color: #b45309; border: 1px solid #fde68a;
-    white-space: nowrap;
+  nav button {
+    border: none; background: transparent; padding: 6px 12px; border-radius: 6px;
+    font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap;
   }
-  .exam-badge.active-exam { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
-
-  .mini-timer {
-    display: none; align-items: center; gap: 8px;
-    background: var(--primary-soft); color: var(--primary);
-    border: 1px solid #c7d2fe; padding: 5px 12px; border-radius: 20px;
-    font-size: 13px; font-weight: 700; cursor: pointer;
-    animation: pulseGlow 2s infinite;
-  }
-  .mini-timer.visible { display: inline-flex; }
-
-  .content-area {
-    flex: 1; overflow-y: auto; padding: 18px 20px;
+  nav button.active {
+    background: var(--card); color: var(--text); font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
   }
 
-  /* Cards */
+  /* Mini Timer Bar */
+  .timer-bar {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 16px; margin-bottom: 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .timer-display { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .timer-btns { display: flex; gap: 6px; align-items: center; }
+
+  /* Common UI */
+  .view { display: none; }
+  .view.active { display: block; }
   .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
   }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 12px; }
 
-  /* Schedule View (2 Columns) */
-  .schedule-grid {
-    display: grid; grid-template-columns: 1fr 340px; gap: 18px; height: 100%; min-height: 540px;
-  }
-  .cal-card { display: flex; flex-direction: column; overflow: hidden; padding: 14px; }
-  .cal-toolbar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
-  }
-  .cal-nav { display: flex; align-items: center; gap: 6px; }
-  .cal-date-label { font-weight: 700; font-size: 15px; min-width: 130px; text-align: center; }
-  .seg-group {
-    display: inline-flex; background: var(--surface-sub); padding: 3px;
-    border-radius: var(--radius-sm); border: 1px solid var(--border);
-  }
-  .seg-btn {
-    border: none; background: transparent; padding: 4px 10px; border-radius: 6px;
-    font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .seg-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-
-  .day-status-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 8px; padding: 8px 10px; margin-top: 8px;
-    background: var(--surface-sub); border-radius: var(--radius-sm); font-size: 12px;
-  }
-  .cap-warn {
-    background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca;
-    padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 12px;
-  }
-  .cap-ok { color: var(--success); font-weight: 600; }
-
-  /* Time Grid (Day/Week) */
-  .time-grid-wrap {
-    flex: 1; overflow-y: auto; margin-top: 10px; border: 1px solid var(--border);
-    border-radius: var(--radius-sm); position: relative; background: #fff;
-  }
-  .time-grid-header {
-    display: grid; position: sticky; top: 0; z-index: 10;
-    background: var(--surface-sub); border-bottom: 1px solid var(--border);
-  }
-  .tgh-cell {
-    padding: 6px 4px; text-align: center; font-size: 12px; font-weight: 700;
-    border-left: 1px solid var(--border);
-  }
-  .tgh-cell.holiday { color: var(--danger); }
-  .tgh-cell.today-col { background: var(--primary-soft); color: var(--primary); }
-  .time-grid-body { display: grid; position: relative; height: 912px; /* 19h * 48px */ }
-  .hour-labels { position: relative; background: var(--surface-sub); }
-  .hour-label {
-    height: 48px; font-size: 11px; color: var(--text-muted); text-align: right;
-    padding-right: 6px; transform: translateY(-7px);
-  }
-  .day-col {
-    position: relative; border-left: 1px solid var(--border);
-    background-image: linear-gradient(to bottom, #f1f5f9 1px, transparent 1px);
-    background-size: 100% 48px;
-  }
-  .school-shade {
-    position: absolute; left: 0; right: 0; background: rgba(148, 163, 184, 0.13);
-    border-top: 1px dashed #cbd5e1; border-bottom: 1px dashed #cbd5e1;
-    pointer-events: none; font-size: 10px; color: var(--text-muted); padding: 2px 5px;
-  }
-  .cal-block {
-    position: absolute; left: 3px; right: 3px; border-radius: 6px;
-    padding: 3px 6px; font-size: 11px; font-weight: 600; color: #fff;
-    overflow: hidden; cursor: grab; box-shadow: 0 2px 5px rgba(0,0,0,0.12);
-    user-select: none; z-index: 5; transition: box-shadow 0.15s;
-  }
-  .cal-block:hover { z-index: 8; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
-  .cal-block.habit-block { opacity: 0.9; border: 1px solid rgba(255,255,255,0.4); }
-  .resize-handle {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
-    cursor: ns-resize; background: rgba(255,255,255,0.25);
-  }
-
-  /* Month Grid */
-  .month-grid {
-    display: grid; grid-template-columns: repeat(7, 1fr); flex: 1;
-    margin-top: 10px; border-top: 1px solid var(--border); border-left: 1px solid var(--border);
-  }
-  .month-head {
-    padding: 6px; text-align: center; font-size: 12px; font-weight: 700;
-    background: var(--surface-sub); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-  }
-  .month-cell {
-    min-height: 76px; padding: 4px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-    cursor: pointer; transition: background 0.15s; overflow: hidden;
-  }
-  .month-cell:hover { background: var(--surface-sub); }
-  .month-cell.other-month { opacity: 0.4; }
-  .month-num { font-size: 12px; font-weight: 700; margin-bottom: 2px; display: flex; justify-content: space-between; }
-  .month-num.holiday { color: var(--danger); }
-  .month-dot {
-    font-size: 10px; padding: 1px 4px; border-radius: 4px; color: #fff;
-    margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-
-  /* Task Pane (Minimalist Cards) */
-  .task-card-pane { display: flex; flex-direction: column; overflow: hidden; }
-  .task-header {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px;
-  }
-  .task-controls {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px;
-  }
-  .task-list {
-    flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px;
-  }
-  .task-item {
-    border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--radius-sm);
-    padding: 10px 12px; background: var(--surface); cursor: pointer;
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-  }
-  .task-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
-  .task-item.done { opacity: 0.55; }
-  .task-top { display: flex; align-items: center; gap: 8px; }
-  .task-check { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
-  .task-title { font-weight: 600; font-size: 13.5px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .task-item.done .task-title { text-decoration: line-through; }
-  .task-meta {
-    display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted);
-    margin: 5px 0 6px 25px;
-  }
-  .thin-progress {
-    height: 4px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-left: 25px;
-  }
-  .thin-progress-fill {
-    height: 100%; border-radius: 99px; transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* Focus & Analytics View */
-  .focus-layout { display: flex; flex-direction: column; gap: 18px; max-width: 1060px; margin: 0 auto; width: 100%; }
-  .timer-hero {
-    display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center; padding: 24px;
-  }
-  .ring-box { position: relative; width: 210px; height: 210px; margin: 0 auto; display: grid; place-items: center; }
-  .ring-box svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-  .ring-bg { fill: none; stroke: #e2e8f0; stroke-width: 10; }
-  .ring-fg {
-    fill: none; stroke: var(--primary); stroke-width: 10; stroke-linecap: round;
-    transition: stroke-dashoffset 0.4s linear, stroke 0.3s;
-  }
-  .ring-center { text-align: center; z-index: 2; }
-  .timer-phase { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
-  .timer-clock { font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
-  .timer-overtime { font-size: 12px; font-weight: 700; color: var(--danger); }
-  .timer-controls-area { display: flex; flex-direction: column; gap: 14px; }
-  .preset-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .bar-row { margin-bottom: 10px; }
-  .bar-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-  .bar-track { height: 10px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-
-  /* Memo & School View */
-  .sub-pills { display: flex; gap: 8px; margin-bottom: 14px; }
-  .pill-btn {
-    padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border);
-    background: var(--surface); font-weight: 700; font-size: 13px; cursor: pointer;
-    transition: all var(--transition);
-  }
-  .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .sub-panel { display: none; animation: fadeSlideUp 0.22s ease; }
-  .sub-panel.active { display: block; }
-
-  .matrix-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .matrix-table th, .matrix-table td {
-    border: 1px solid var(--border); padding: 10px; text-align: center;
-  }
-  .matrix-table th { background: var(--surface-sub); font-weight: 700; }
-  .status-pill {
-    display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px;
-    font-weight: 700; cursor: pointer; user-select: none; transition: transform 0.12s;
-  }
-  .status-pill:active { transform: scale(0.95); }
-  .st-0 { background: #f1f5f9; color: #64748b; }
-  .st-1 { background: var(--warning-soft); color: #b45309; }
-  .st-2 { background: var(--success-soft); color: #047857; }
-
-  .memo-layout { display: grid; grid-template-columns: 240px 1fr; gap: 14px; min-height: 440px; }
-  .memo-list-item {
-    padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-    margin-bottom: 6px; cursor: pointer; background: var(--surface);
-  }
-  .memo-list-item.active { border-color: var(--primary); background: var(--primary-soft); }
-  .memo-editor {
-    width: 100%; min-height: 300px; border: 1px solid var(--border); border-radius: var(--radius-sm);
-    padding: 12px; resize: vertical; line-height: 1.7;
-  }
-  .checklist-preview {
-    min-height: 300px; border: 1px solid var(--border); border-radius: var(--radius-sm);
-    padding: 14px; background: var(--surface-sub);
-  }
-
-  /* Modals */
-  .modal-backdrop {
-    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-    z-index: 60; place-items: center; padding: 16px; backdrop-filter: blur(2px);
-  }
-  .modal-backdrop.open { display: grid; }
-  .modal-box {
-    background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 520px;
-    max-height: 88vh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow-lg);
-    animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .modal-head {
-    display: flex; justify-content: space-between; align-items: center;
-    padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
-  }
-  .form-row { margin-bottom: 12px; }
-  .form-row label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+  input, select, textarea, button { font-family: inherit; font-size: 13.5px; color: var(--text); }
   .input {
-    width: 100%; padding: 8px 10px; border: 1px solid var(--border);
-    border-radius: var(--radius-sm); background: var(--surface);
+    height: 34px; padding: 0 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: var(--card); width: 100%;
   }
-  .input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .btn {
+    height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--card); font-weight: 500; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: #f3f4f6; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #374151; }
+  .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn-ghost:hover { background: #f3f4f6; color: var(--red); }
 
-  /* Responsive */
-  @media (max-width: 920px) {
-    .sidebar {
-      position: fixed; top: 0; bottom: 0; left: 0;
-      transform: translateX(-100%);
-    }
-    .sidebar.open { transform: translateX(0); }
-    .sidebar-overlay.open { display: block; }
-    .menu-toggle { display: inline-flex; }
-    .schedule-grid { grid-template-columns: 1fr; height: auto; }
-    .time-grid-wrap { height: 460px; flex: none; }
-    .timer-hero { grid-template-columns: 1fr; text-align: center; }
-    .analytics-grid { grid-template-columns: 1fr; }
-    .memo-layout { grid-template-columns: 1fr; }
+  .add-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .add-row .grow { flex: 1; min-width: 140px; }
+
+  .item-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 0; border-bottom: 1px solid var(--border); gap: 10px;
+  }
+  .item-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .item-left input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .done-text { text-decoration: line-through; color: var(--muted); }
+  .meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Calendar */
+  .cal-group { margin-bottom: 14px; }
+  .cal-date { font-size: 12px; font-weight: 700; color: var(--blue); margin-bottom: 4px; }
+
+  /* Submissions */
+  .chip {
+    display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px;
+    font-weight: 600; cursor: pointer; user-select: none; border: 1px solid var(--border);
+  }
+  .s0 { background: #f3f4f6; color: var(--muted); }
+  .s1 { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+  .s2 { background: #d1fae5; color: #047857; border-color: #a7f3d0; }
+
+  /* Memo */
+  textarea.memo-box {
+    width: 100%; min-height: 280px; padding: 12px; border: 1px solid var(--border);
+    border-radius: 6px; resize: vertical; line-height: 1.7; background: var(--card);
+  }
+
+  .footer {
+    margin-top: 24px; display: flex; justify-content: flex-end; gap: 8px;
   }
 </style>
 </head>
 <body>
-
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
-
-<!-- Left Sidebar -->
-<aside class="sidebar" id="sidebar">
-  <div>
-    <div class="brand">
-      <div class="brand-logo">S</div>
-      <span>StudyFlow</span>
-    </div>
-    <div class="nav-group-label">メニュー</div>
-    <button class="nav-item active" data-view="schedule" onclick="switchView('schedule')">📅 スケジュール</button>
-    <button class="nav-item" data-view="focus" onclick="switchView('focus')">⏱️ 集中・記録</button>
-    <button class="nav-item" data-view="school" onclick="switchView('school')">📝 メモ・学校</button>
-
-    <div class="nav-group-label" style="margin-top:14px;">管理・設定</div>
-    <button class="nav-item" onclick="openModal('habitModal')">🔄 定期予定（習慣）</button>
-    <button class="nav-item" onclick="openModal('examModal')">🎯 考査・教科設定</button>
-    <button class="nav-item" onclick="openModal('archiveModal')">📦 完了履歴</button>
-    <button class="nav-item" onclick="openModal('backupModal')">💾 バックアップ</button>
-  </div>
-  <div style="font-size:11px; color:var(--text-muted); padding:8px 12px;">
-    自動保存オン（ブラウザ内）
-  </div>
-</aside>
-
-<!-- Main Wrapper -->
-<div class="main-wrap">
-  <header class="topbar">
-    <div class="topbar-left">
-      <button class="btn btn-icon menu-toggle" onclick="toggleSidebar(true)">☰</button>
-      <h1 class="page-title" id="pageTitle">スケジュール</h1>
-      <span class="today-chip" id="todayLabel"></span>
-      <span class="exam-badge" id="examCountdown" style="display:none;"></span>
-    </div>
-    <div class="mini-timer" id="miniTimer" onclick="switchView('focus')">
-      <span>⏱️</span>
-      <span id="miniTimerText">25:00</span>
-    </div>
+<div class="wrap">
+  <header>
+    <div class="logo">StudyFlow</div>
+    <nav>
+      <button class="active" onclick="tab('tasks', this)">タスク</button>
+      <button onclick="tab('cal', this)">カレンダー</button>
+      <button onclick="tab('sub', this)">提出物</button>
+      <button onclick="tab('bag', this)">持ち物</button>
+      <button onclick="tab('memo', this)">メモ</button>
+    </nav>
   </header>
 
-  <main class="content-area">
-    <!-- VIEW 1: SCHEDULE -->
-    <section class="view-panel active" id="view-schedule">
-      <div class="schedule-grid">
-        <!-- Left: Calendar -->
-        <div class="card cal-card">
-          <div class="cal-toolbar">
-            <div class="cal-nav">
-              <button class="btn btn-sm" onclick="shiftCalDate(-1)">◀</button>
-              <button class="btn btn-sm" onclick="goToday()">今日</button>
-              <button class="btn btn-sm" onclick="shiftCalDate(1)">▶</button>
-              <span class="cal-date-label" id="calDateLabel"></span>
-            </div>
-            <div class="seg-group">
-              <button class="seg-btn active" data-calmode="day" onclick="setCalMode('day')">日</button>
-              <button class="seg-btn" data-calmode="week" onclick="setCalMode('week')">週</button>
-              <button class="seg-btn" data-calmode="month" onclick="setCalMode('month')">月</button>
-            </div>
-          </div>
-
-          <div class="day-status-bar">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span id="daySchoolSummary">🏫 学校: 08:30〜16:00</span>
-              <button class="btn btn-sm" onclick="openDayOverrideModal()">時間変更・休校</button>
-            </div>
-            <div id="capacityIndicator" class="cap-ok">余裕あり</div>
-          </div>
-
-          <div id="calendarContainer" style="flex:1; display:flex; flex-direction:column; min-height:0;"></div>
-        </div>
-
-        <!-- Right: Tasks -->
-        <div class="card task-card-pane">
-          <div class="task-header">
-            <h2 style="font-size:15px;">タスク一覧</h2>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-sm" onclick="openModal('bulkTaskModal')">＋一括</button>
-              <button class="btn btn-sm btn-primary" onclick="openNewTaskModal()">＋追加</button>
-            </div>
-          </div>
-          <div class="task-controls">
-            <div class="seg-group">
-              <button class="seg-btn active" data-tfilter="all" onclick="setTaskFilter('all')">すべて</button>
-              <button class="seg-btn" data-tfilter="today" onclick="setTaskFilter('today')">今日</button>
-              <button class="seg-btn" data-tfilter="unscheduled" onclick="setTaskFilter('unscheduled')">未配置</button>
-            </div>
-            <select id="taskSort" class="input" style="width:auto; padding:4px 8px; font-size:12px;" onchange="renderTasks()">
-              <option value="due">期限順</option>
-              <option value="rem">残り時間順</option>
-              <option value="subject">教科順</option>
-            </select>
-          </div>
-          <div class="task-list" id="taskList"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 2: FOCUS & ANALYTICS -->
-    <section class="view-panel" id="view-focus">
-      <div class="focus-layout">
-        <div class="card timer-hero">
-          <div class="ring-box">
-            <svg width="210" height="210" viewBox="0 0 210 210">
-              <circle class="ring-bg" cx="105" cy="105" r="92"></circle>
-              <circle class="ring-fg" id="timerRing" cx="105" cy="105" r="92" stroke-dasharray="578" stroke-dashoffset="0"></circle>
-            </svg>
-            <div class="ring-center">
-              <div class="timer-phase" id="timerPhaseLabel">集中タイマー</div>
-              <div class="timer-clock" id="timerDisplay">25:00</div>
-              <div class="timer-overtime" id="timerOvertimeLabel" style="display:none;">超過 +00:00</div>
-            </div>
-          </div>
-
-          <div class="timer-controls-area">
-            <div class="grid-2">
-              <div>
-                <label style="font-size:12px; font-weight:700; color:var(--text-muted);">取り組むタスク（任意）</label>
-                <select id="timerTaskSelect" class="input" style="margin-top:4px;"></select>
-              </div>
-              <div>
-                <label style="font-size:12px; font-weight:700; color:var(--text-muted);">モード</label>
-                <div class="seg-group" style="display:flex; margin-top:4px;">
-                  <button class="seg-btn active" style="flex:1;" id="modeNormalBtn" onclick="setTimerMode('normal')">通常タイマー</button>
-                  <button class="seg-btn" style="flex:1;" id="modePomoBtn" onclick="setTimerMode('pomodoro')">ポモドーロ 25+5</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="preset-row">
-              <span style="font-size:12px; font-weight:700; color:var(--text-muted);">分数:</span>
-              <button class="btn btn-sm" onclick="setTimerMinutes(15)">15分</button>
-              <button class="btn btn-sm" onclick="setTimerMinutes(25)">25分</button>
-              <button class="btn btn-sm" onclick="setTimerMinutes(45)">45分</button>
-              <button class="btn btn-sm" onclick="setTimerMinutes(60)">60分</button>
-              <button class="btn btn-sm" onclick="adjustTimerMinutes(-5)">-5分</button>
-              <button class="btn btn-sm" onclick="adjustTimerMinutes(5)">+5分</button>
-              <input type="number" id="customMinInput" class="input" style="width:68px; padding:4px 8px;" min="1" max="180" value="25" onchange="setTimerMinutes(Number(this.value))">
-            </div>
-
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button class="btn btn-primary" id="timerStartBtn" onclick="toggleTimer()" style="min-width:120px;">▶ スタート</button>
-              <button class="btn" onclick="finishAndRecordTimer()">✅ 完了して学習記録</button>
-              <button class="btn btn-danger" onclick="resetTimer()">リセット</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="analytics-grid">
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <h3 style="font-size:15px;">📊 今週の教科別学習時間</h3>
-              <span id="weeklyTotalLabel" style="font-weight:800; color:var(--primary); font-size:14px;">合計 0.0h</span>
-            </div>
-            <div id="studyChartContainer"></div>
-          </div>
-
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <h3 style="font-size:15px;">📈 テスト結果・成績ログ</h3>
-              <button class="btn btn-sm btn-primary" onclick="openModal('scoreModal')">＋点数記録</button>
-            </div>
-            <div id="scoreChartContainer"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 3: MEMO & SCHOOL -->
-    <section class="view-panel" id="view-school">
-      <div class="sub-pills">
-        <button class="pill-btn active" data-sub="matrix" onclick="switchSubTab('matrix')">📋 提出物チェック表</button>
-        <button class="pill-btn" data-sub="timetable" onclick="switchSubTab('timetable')">🏫 時間割・持ち物</button>
-        <button class="pill-btn" data-sub="memo" onclick="switchSubTab('memo')">🗒️ メモ帳</button>
-      </div>
-
-      <!-- Sub 1: Submissions Matrix -->
-      <div class="sub-panel active card" id="sub-matrix">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-          <h3 style="font-size:15px;">教科 × 提出物マトリクス（タップで状態切替）</h3>
-          <button class="btn btn-sm btn-primary" onclick="addSubmissionCol()">＋提出物列を追加</button>
-        </div>
-        <div style="overflow-x:auto;" id="matrixContainer"></div>
-      </div>
-
-      <!-- Sub 2: Timetable & Belongings -->
-      <div class="sub-panel" id="sub-timetable">
-        <div class="grid-2" style="grid-template-columns: 2fr 1fr;">
-          <div class="card" style="overflow-x:auto;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h3 style="font-size:15px;">固定時間割（月〜土）</h3>
-              <span style="font-size:12px; color:var(--text-muted);">セルをクリックして編集</span>
-            </div>
-            <div id="timetableContainer"></div>
-          </div>
-          <div class="card">
-            <h3 style="font-size:15px; margin-bottom:8px;">🎒 曜日別・持ち物チェック</h3>
-            <select id="belongingDaySelect" class="input" style="margin-bottom:10px;" onchange="renderBelongings()">
-              <option value="1">月曜日</option>
-              <option value="2">火曜日</option>
-              <option value="3">水曜日</option>
-              <option value="4">木曜日</option>
-              <option value="5">金曜日</option>
-              <option value="6">土曜日</option>
-            </select>
-            <div id="belongingsList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
-            <div style="display:flex; gap:6px;">
-              <input type="text" id="newBelongingInput" class="input" placeholder="持ち物を追加...">
-              <button class="btn btn-sm btn-primary" onclick="addBelonging()">追加</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sub 3: Memo -->
-      <div class="sub-panel card" id="sub-memo">
-        <div class="memo-layout">
-          <div>
-            <div style="display:flex; gap:6px; margin-bottom:10px;">
-              <button class="btn btn-sm btn-primary" style="flex:1;" onclick="createNewMemo()">＋新規メモ</button>
-              <button class="btn btn-sm" onclick="generateExamScopeMemo()">🎯 試験範囲自動生成</button>
-            </div>
-            <div id="memoListContainer"></div>
-          </div>
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-              <input type="text" id="memoTitleInput" class="input" style="max-width:280px; font-weight:700;" placeholder="メモタイトル" oninput="saveCurrentMemo()">
-              <div style="display:flex; gap:6px;">
-                <button class="btn btn-sm" id="memoChecklistToggleBtn" onclick="toggleMemoChecklistMode()">☑️ チェックリスト表示</button>
-                <button class="btn btn-sm btn-danger" onclick="deleteCurrentMemo()">削除</button>
-              </div>
-            </div>
-            <textarea id="memoBodyInput" class="memo-editor" placeholder="自由にメモを入力（行頭に「- 」をつけるとチェックリスト表示に切り替えられます）" oninput="saveCurrentMemo()"></textarea>
-            <div id="memoChecklistView" class="checklist-preview" style="display:none;"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<!-- MODALS -->
-<!-- Task Detail / Edit Modal -->
-<div class="modal-backdrop" id="taskDetailModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3 id="taskModalHeading">タスク詳細</h3>
-      <button class="btn btn-sm" onclick="closeModal('taskDetailModal')">✕</button>
+  <!-- Simple Timer -->
+  <div class="timer-bar">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span class="meta">タイマー</span>
+      <span class="timer-display" id="tDisp">25:00</span>
     </div>
-    <input type="hidden" id="editTaskId">
-    <div class="form-row">
-      <label>タイトル</label>
-      <input type="text" id="tdTitle" class="input" placeholder="例: 数学ワーク P.12〜24">
-    </div>
-    <div class="grid-2">
-      <div class="form-row">
-        <label>教科</label>
-        <select id="tdSubject" class="input"></select>
-      </div>
-      <div class="form-row">
-        <label>期限日</label>
-        <input type="date" id="tdDue" class="input">
-      </div>
-    </div>
-    <div class="grid-2">
-      <div class="form-row">
-        <label>総所要時間（分）</label>
-        <input type="number" id="tdTotalMin" class="input" min="5" step="5" value="60" oninput="updateTaskCalcPreview()">
-      </div>
-      <div class="form-row">
-        <label>完了済み時間（分）</label>
-        <input type="number" id="tdDoneMin" class="input" min="0" step="5" value="0" oninput="updateTaskCalcPreview()">
-      </div>
-    </div>
-
-    <!-- Page Calculator & Backward Guide -->
-    <div style="background:var(--surface-sub); padding:10px; border-radius:8px; margin-bottom:12px; font-size:12.5px;">
-      <div style="font-weight:700; margin-bottom:6px;">📖 ページ数進捗計算 ＆ 逆算ガイド</div>
-      <div class="grid-2" style="margin-bottom:6px;">
-        <div>
-          <span style="color:var(--text-muted);">総ページ数:</span>
-          <input type="number" id="tdTotalPages" class="input" style="padding:4px 8px;" min="0" placeholder="例: 20" oninput="syncPagesToMinutes()">
-        </div>
-        <div>
-          <span style="color:var(--text-muted);">完了ページ数:</span>
-          <input type="number" id="tdDonePages" class="input" style="padding:4px 8px;" min="0" placeholder="例: 5" oninput="syncPagesToMinutes()">
-        </div>
-      </div>
-      <div id="backwardGuideText" style="color:var(--primary); font-weight:600;"></div>
-    </div>
-
-    <!-- Subtasks -->
-    <div class="form-row">
-      <label>小分けリスト（サブタスク）</label>
-      <div id="subtaskList" style="display:flex; flex-direction:column; gap:5px; margin-bottom:6px;"></div>
-      <div style="display:flex; gap:6px;">
-        <input type="text" id="newSubtaskInput" class="input" placeholder="小分け項目を追加...">
-        <button class="btn btn-sm" onclick="addSubtaskItem()">追加</button>
-      </div>
-    </div>
-
-    <!-- Calendar Placement -->
-    <div style="background:var(--primary-soft); padding:10px; border-radius:8px; margin-bottom:14px;">
-      <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:6px;">📅 カレンダーに作業ブロックを配置</div>
-      <div class="grid-2">
-        <input type="date" id="placeDate" class="input">
-        <div style="display:flex; gap:6px;">
-          <input type="time" id="placeStart" class="input" value="17:00">
-          <button class="btn btn-sm btn-primary" onclick="placeTaskOnCalendar()">配置</button>
-        </div>
-      </div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between;">
-      <button class="btn btn-danger" id="deleteTaskBtn" onclick="deleteCurrentTask()">削除</button>
-      <button class="btn btn-primary" onclick="saveTaskDetail()">保存する</button>
+    <div class="timer-btns">
+      <button class="btn btn-sm" onclick="setT(15)">15分</button>
+      <button class="btn btn-sm" onclick="setT(25)">25分</button>
+      <button class="btn btn-sm btn-primary" id="tBtn" onclick="toggleT()">開始</button>
+      <button class="btn btn-sm" onclick="resetT()">リセット</button>
     </div>
   </div>
-</div>
 
-<!-- Bulk Task Modal -->
-<div class="modal-backdrop" id="bulkTaskModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>小テスト・提出物の一括登録</h3>
-      <button class="btn btn-sm" onclick="closeModal('bulkTaskModal')">✕</button>
+  <!-- 1. TASKS -->
+  <section id="v-tasks" class="view active">
+    <div class="card">
+      <div class="card-title">タスクを追加</div>
+      <div class="add-row">
+        <input class="input grow" id="taskTitle" placeholder="例: 数学ワーク P.10-15">
+        <input class="input" id="taskDue" type="date" style="width:140px;">
+        <button class="btn btn-primary" onclick="addTask()">追加</button>
+      </div>
+      <div id="taskList"></div>
     </div>
-    <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
-      1行に1件ずつ入力してください（形式: <code>教科, タイトル, 期限(YYYY-MM-DD), 分数</code>）
-    </p>
-    <textarea id="bulkInput" class="input" rows="6" placeholder="英語, 英単語小テスト P.40-50, 2026-12-16, 40&#10;数学, ワーク提出, 2026-12-18, 90"></textarea>
-    <div style="text-align:right; margin-top:12px;">
-      <button class="btn btn-primary" onclick="processBulkTasks()">まとめて登録</button>
-    </div>
-  </div>
-</div>
+  </section>
 
-<!-- Day Override Modal -->
-<div class="modal-backdrop" id="dayOverrideModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3 id="overrideModalTitle">学校時間の個別変更</h3>
-      <button class="btn btn-sm" onclick="closeModal('dayOverrideModal')">✕</button>
-    </div>
-    <div class="form-row">
-      <label><input type="checkbox" id="ovHoliday"> この日は休校・休日扱い（学校時間なし）</label>
-    </div>
-    <div class="grid-2">
-      <div class="form-row">
-        <label>登校時刻</label>
-        <input type="time" id="ovStart" class="input" value="08:30">
+  <!-- 2. CALENDAR -->
+  <section id="v-cal" class="view">
+    <div class="card">
+      <div class="card-title">予定を追加</div>
+      <div class="add-row">
+        <input class="input" id="calDate" type="date" style="width:140px;">
+        <input class="input" id="calTime" type="time" style="width:110px;">
+        <input class="input grow" id="calTitle" placeholder="予定（例: 塾、テスト、提出日）">
+        <button class="btn btn-primary" onclick="addEvent()">追加</button>
       </div>
-      <div class="form-row">
-        <label>帰宅時刻</label>
-        <input type="time" id="ovEnd" class="input" value="16:00">
-      </div>
+      <div id="calList"></div>
     </div>
-    <div style="display:flex; justify-content:space-between; margin-top:10px;">
-      <button class="btn" onclick="resetDayOverride()">標準に戻す</button>
-      <button class="btn btn-primary" onclick="saveDayOverride()">適用</button>
-    </div>
-  </div>
-</div>
+  </section>
 
-<!-- Habit (Recurring) Modal -->
-<div class="modal-backdrop" id="habitModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>定期予定（習慣）の管理</h3>
-      <button class="btn btn-sm" onclick="closeModal('habitModal')">✕</button>
-    </div>
-    <div class="grid-2">
-      <div class="form-row">
-        <label>予定名</label>
-        <input type="text" id="hbTitle" class="input" placeholder="例: 部活 / 英語塾">
+  <!-- 3. SUBMISSIONS -->
+  <section id="v-sub" class="view">
+    <div class="card">
+      <div class="card-title">提出物（状態をクリックで切替）</div>
+      <div class="add-row">
+        <input class="input" id="subSubj" placeholder="教科" style="width:100px;">
+        <input class="input grow" id="subTitle" placeholder="提出物名（例: 英語プリント）">
+        <input class="input" id="subDue" type="date" style="width:140px;">
+        <button class="btn btn-primary" onclick="addSub()">追加</button>
       </div>
-      <div class="form-row">
-        <label>曜日</label>
-        <select id="hbDay" class="input">
+      <div id="subList"></div>
+    </div>
+  </section>
+
+  <!-- 4. BELONGINGS -->
+  <section id="v-bag" class="view">
+    <div class="card">
+      <div class="card-title">持っていくもの</div>
+      <div class="add-row">
+        <select class="input" id="bagDay" style="width:100px;" onchange="renderBag()">
           <option value="1">月曜</option><option value="2">火曜</option><option value="3">水曜</option>
-          <option value="4">木曜</option><option value="5">金曜</option><option value="6">土曜</option><option value="0">日曜</option>
+          <option value="4">木曜</option><option value="5">金曜</option><option value="6">土曜</option>
         </select>
+        <input class="input grow" id="bagText" placeholder="例: 体操服、ワーク">
+        <button class="btn btn-primary" onclick="addBag()">追加</button>
       </div>
+      <div id="bagList"></div>
     </div>
-    <div class="grid-2">
-      <div class="form-row">
-        <label>開始〜終了</label>
-        <div style="display:flex; gap:6px;">
-          <input type="time" id="hbStart" class="input" value="16:00">
-          <input type="time" id="hbEnd" class="input" value="18:00">
-        </div>
+  </section>
+
+  <!-- 5. MEMO -->
+  <section id="v-memo" class="view">
+    <div class="card">
+      <div class="card-title" style="display:flex; justify-content:space-between;">
+        <span>メモ（自動保存）</span>
+        <span id="memoSaved" style="font-weight:400;"></span>
       </div>
-      <div class="form-row">
-        <label>カラー</label>
-        <input type="color" id="hbColor" class="input" value="#0ea5e9" style="height:36px;">
-      </div>
+      <textarea class="memo-box" id="memoInput" placeholder="自由にメモを書けます..." oninput="saveMemo()"></textarea>
     </div>
-    <button class="btn btn-primary btn-sm" onclick="addHabit()" style="margin-bottom:14px;">＋定期予定を追加</button>
-    <div id="habitList" style="display:flex; flex-direction:column; gap:6px;"></div>
-  </div>
-</div>
+  </section>
 
-<!-- Habit Exception Modal (Click on habit block) -->
-<div class="modal-backdrop" id="habitExModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3 id="hexTitle">定期予定の単発変更</h3>
-      <button class="btn btn-sm" onclick="closeModal('habitExModal')">✕</button>
-    </div>
-    <input type="hidden" id="hexHabitId">
-    <input type="hidden" id="hexDate">
-    <div class="form-row">
-      <label>変更内容</label>
-      <select id="hexType" class="input" onchange="toggleHexFields()">
-        <option value="skip">この日だけ休み</option>
-        <option value="time">この日だけ時間変更</option>
-        <option value="move">別の日に振替</option>
-      </select>
-    </div>
-    <div id="hexDateRow" class="form-row" style="display:none;">
-      <label>振替先の日付</label>
-      <input type="date" id="hexMoveDate" class="input">
-    </div>
-    <div id="hexTimeRow" class="grid-2" style="display:none;">
-      <div class="form-row"><label>開始</label><input type="time" id="hexStart" class="input"></div>
-      <div class="form-row"><label>終了</label><input type="time" id="hexEnd" class="input"></div>
-    </div>
-    <div style="display:flex; justify-content:space-between; margin-top:12px;">
-      <button class="btn" onclick="clearHabitException()">例外を解除</button>
-      <button class="btn btn-primary" onclick="saveHabitException()">確定</button>
-    </div>
-  </div>
-</div>
-
-<!-- Exam & Subjects Modal -->
-<div class="modal-backdrop" id="examModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>定期考査期間 ＆ 教科設定</h3>
-      <button class="btn btn-sm" onclick="closeModal('examModal')">✕</button>
-    </div>
-    <div class="form-row">
-      <label>考査名</label>
-      <input type="text" id="exName" class="input" placeholder="例: 学年末考査">
-    </div>
-    <div class="grid-2">
-      <div class="form-row"><label>開始日</label><input type="date" id="exStart" class="input"></div>
-      <div class="form-row"><label>終了日</label><input type="date" id="exEnd" class="input"></div>
-    </div>
-    <button class="btn btn-primary btn-sm" onclick="saveExamSetting()" style="margin-bottom:16px;">考査期間を保存</button>
-
-    <div style="border-top:1px solid var(--border); padding-top:12px;">
-      <label style="font-size:12px; font-weight:700; color:var(--text-muted);">教科の追加</label>
-      <div style="display:flex; gap:6px; margin-top:4px; margin-bottom:10px;">
-        <input type="text" id="newSubjName" class="input" placeholder="教科名">
-        <input type="color" id="newSubjColor" class="input" value="#8b5cf6" style="width:54px; height:36px;">
-        <button class="btn btn-sm btn-primary" onclick="addSubject()">追加</button>
-      </div>
-      <div id="subjectChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-    </div>
-  </div>
-</div>
-
-<!-- Score Modal -->
-<div class="modal-backdrop" id="scoreModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>テスト結果の記録</h3>
-      <button class="btn btn-sm" onclick="closeModal('scoreModal')">✕</button>
-    </div>
-    <div class="grid-2">
-      <div class="form-row"><label>テスト名</label><input type="text" id="scTestName" class="input" placeholder="例: 2学期期末"></div>
-      <div class="form-row"><label>教科</label><select id="scSubject" class="input"></select></div>
-    </div>
-    <div class="grid-2">
-      <div class="form-row"><label>得点</label><input type="number" id="scScore" class="input" min="0" max="100" value="80"></div>
-      <div class="form-row"><label>平均点（任意）</label><input type="number" id="scAvg" class="input" min="0" max="100" value="65"></div>
-    </div>
-    <div style="text-align:right;">
-      <button class="btn btn-primary" onclick="addScoreRecord()">記録する</button>
-    </div>
-  </div>
-</div>
-
-<!-- Archive Modal -->
-<div class="modal-backdrop" id="archiveModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>完了履歴（完了後3日で自動移動）</h3>
-      <button class="btn btn-sm" onclick="closeModal('archiveModal')">✕</button>
-    </div>
-    <div id="archiveList" style="display:flex; flex-direction:column; gap:8px;"></div>
-  </div>
-</div>
-
-<!-- Backup Modal -->
-<div class="modal-backdrop" id="backupModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3>JSONバックアップ（書き出し / 読み込み）</h3>
-      <button class="btn btn-sm" onclick="closeModal('backupModal')">✕</button>
-    </div>
-    <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
-      別の端末へデータを移す場合や万が一の保存用にJSONファイルをダウンロードできます。
-    </p>
-    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-      <button class="btn btn-primary" onclick="exportJSON()">⬇ JSONを書き出し</button>
-      <label class="btn" style="cursor:pointer;">
-        ⬆ JSONを読み込み
-        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
-      </label>
-    </div>
-    <div style="border-top:1px solid var(--border); padding-top:12px;">
-      <button class="btn btn-danger btn-sm" onclick="resetAllData()">全データを初期化</button>
-    </div>
+  <div class="footer">
+    <button class="btn btn-sm btn-ghost" onclick="exportJson()">バックアップ保存</button>
+    <label class="btn btn-sm btn-ghost" style="cursor:pointer;">復元<input type="file" accept=".json" style="display:none;" onchange="importJson(event)"></label>
   </div>
 </div>
 
 <script>
-const STORAGE_KEY = 'studyflow_v1_data';
+const KEY = 'studyflow_simple_v1';
+const todayStr = () => new Date().toISOString().slice(0, 10);
 
-const DEFAULT_DATA = {
-  subjects: [
-    { id: 's1', name: '英語', color: '#4f46e5' },
-    { id: 's2', name: '数学', color: '#0ea5e9' },
-    { id: 's3', name: '国語', color: '#ec4899' },
-    { id: 's4', name: '理科', color: '#10b981' },
-    { id: 's5', name: '社会', color: '#f59e0b' }
-  ],
-  tasks: [
-    { id: 't1', title: '数学ワーク P.10〜22', subjectId: 's2', due: offsetDateStr(3), totalMin: 90, doneMin: 30, totalPages: 12, donePages: 4, subtasks: [{text:'P.10-15 例題', done:true},{text:'P.16-22 演習', done:false}], doneAt: null },
-    { id: 't2', title: '英単語ターゲット 1-100', subjectId: 's1', due: offsetDateStr(1), totalMin: 45, doneMin: 15, totalPages: 0, donePages: 0, subtasks: [], doneAt: null }
-  ],
-  blocks: [
-    { id: 'b1', taskId: 't1', title: '数学ワーク P.10〜22', subjectId: 's2', date: offsetDateStr(0), startMin: 17*60, durMin: 60 }
-  ],
-  habits: [
-    { id: 'h1', title: '部活動', day: 1, startMin: 16*60, durMin: 120, color: '#0284c7' },
-    { id: 'h2', title: '部活動', day: 3, startMin: 16*60, durMin: 120, color: '#0284c7' }
-  ],
-  habitExceptions: {}, // key: `${habitId}_${dateStr}` -> { type: 'skip'|'time'|'move', moveDate?, startMin?, durMin? }
-  dayOverrides: {}, // key: dateStr -> { holiday: bool, startMin, endMin }
-  exam: { name: '定期考査', start: offsetDateStr(12), end: offsetDateStr(15) },
-  studyLogs: [
-    { date: offsetDateStr(-1), subjectId: 's1', minutes: 50 },
-    { date: offsetDateStr(0), subjectId: 's2', minutes: 40 }
-  ],
-  scores: [
-    { id: 'sc1', testName: '中間考査', subjectId: 's1', score: 78, avg: 64 },
-    { id: 'sc2', testName: '中間考査', subjectId: 's2', score: 85, avg: 61 }
-  ],
-  submissionCols: ['ワーク', 'プリント', 'ノート'],
-  submissions: {}, // `${subjId}_${col}` -> 0 | 1 | 2
-  timetable: {}, // `${day}_${period}` -> text
-  belongings: { 1: ['体操服', '数学ワーク'], 2: ['英語辞書'], 3: [], 4: [], 5: [], 6: [] },
-  memos: [
-    { id: 'm1', title: '日々の学習メモ', body: '- 英単語100個復習\n- 数学の公式ノート整理\n明日の小テスト対策をする', checklistMode: false }
-  ],
-  activeMemoId: 'm1'
+let db = (() => {
+  try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; }
+})() || {
+  tasks: [{ id: 1, title: '英単語 1-50', due: todayStr(), done: false }],
+  events: [{ id: 1, date: todayStr(), time: '17:00', title: '塾' }],
+  subs: [{ id: 1, subj: '数学', title: 'ワーク P.10-20', due: todayStr(), st: 0 }],
+  bags: { 1: [{ text: '体操服', done: false }], 2: [], 3: [], 4: [], 5: [], 6: [] },
+  memo: ''
 };
 
-let state = loadState();
-let calDate = new Date();
-let calMode = 'day';
-let taskFilter = 'all';
-let currentEditingTaskSubtasks = [];
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
 
-// Timer state
-let timerMode = 'normal'; // 'normal' | 'pomodoro'
-let pomoPhase = 'work'; // 'work' | 'break'
-let timerBaseSec = 25 * 60;
-let timerRemainSec = 25 * 60;
-let timerOvertimeSec = 0;
-let timerRunning = false;
-let timerInterval = null;
-
-function offsetDateStr(days) {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return fmtDate(d);
-}
-function fmtDate(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-function parseDate(str) {
-  const [y, m, d] = str.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-function minToHHMM(m) {
-  const h = Math.floor(m / 60);
-  const mm = m % 60;
-  return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
-}
-function hhmmToMin(s) {
-  const [h, m] = s.split(':').map(Number);
-  return h * 60 + m;
+function tab(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('v-' + name).classList.add('active');
+  btn.classList.add('active');
 }
 
-// Japanese Holiday Checker (Fixed + Happy Monday + Equinox)
-function getHolidayName(dateObj) {
-  const y = dateObj.getFullYear();
-  const m = dateObj.getMonth() + 1;
-  const d = dateObj.getDate();
-  const w = dateObj.getDay();
-  const nthMon = Math.floor((d - 1) / 7) + 1;
-
-  if (m === 1 && d === 1) return '元日';
-  if (m === 1 && w === 1 && nthMon === 2) return '成人の日';
-  if (m === 2 && d === 11) return '建国記念の日';
-  if (m === 2 && d === 23) return '天皇誕生日';
-  if (m === 3 && d === Math.floor(20.8431 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4))) return '春分の日';
-  if (m === 4 && d === 29) return '昭和の日';
-  if (m === 5 && d === 3) return '憲法記念日';
-  if (m === 5 && d === 4) return 'みどりの日';
-  if (m === 5 && d === 5) return 'こどもの日';
-  if (m === 7 && w === 1 && nthMon === 3) return '海の日';
-  if (m === 8 && d === 11) return '山の日';
-  if (m === 9 && w === 1 && nthMon === 3) return '敬老の日';
-  if (m === 9 && d === Math.floor(23.2488 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4))) return '秋分の日';
-  if (m === 10 && w === 1 && nthMon === 2) return 'スポーツの日';
-  if (m === 11 && d === 3) return '文化の日';
-  if (m === 11 && d === 23) return '勤労感謝の日';
-  return null;
+/* Timer */
+let tBase = 1500, tRem = 1500, tId = null;
+const drawT = () => {
+  const m = String(Math.floor(tRem / 60)).padStart(2, '0');
+  const s = String(tRem % 60).padStart(2, '0');
+  document.getElementById('tDisp').textContent = `${m}:${s}`;
+};
+function setT(min) {
+  clearInterval(tId); tId = null;
+  tBase = min * 60; tRem = tBase;
+  document.getElementById('tBtn').textContent = '開始';
+  drawT();
 }
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) };
-  } catch (e) {}
-  return structuredClone(DEFAULT_DATA);
+function toggleT() {
+  const btn = document.getElementById('tBtn');
+  if (tId) { clearInterval(tId); tId = null; btn.textContent = '再開'; return; }
+  btn.textContent = '停止';
+  tId = setInterval(() => {
+    if (tRem > 0) { tRem--; drawT(); }
+    else { clearInterval(tId); tId = null; btn.textContent = '開始'; alert('時間になりました！'); }
+  }, 1000);
 }
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
+function resetT() { clearInterval(tId); tId = null; tRem = tBase; document.getElementById('tBtn').textContent = '開始'; drawT(); }
 
-// Navigation
-function toggleSidebar(open) {
-  document.getElementById('sidebar').classList.toggle('open', open);
-  document.getElementById('sidebarOverlay').classList.toggle('open', open);
-}
-function switchView(viewName) {
-  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
-  document.getElementById(`view-${viewName}`).classList.add('active');
-  document.querySelectorAll('.nav-item[data-view]').forEach(b => {
-    b.classList.toggle('active', b.dataset.view === viewName);
-  });
-  const titles = { schedule: 'スケジュール', focus: '集中・記録', school: 'メモ・学校' };
-  document.getElementById('pageTitle').textContent = titles[viewName];
-  toggleSidebar(false);
-  if (viewName === 'focus') renderAnalytics();
-  if (viewName === 'school') { renderMatrix(); renderTimetable(); renderBelongings(); renderMemos(); }
-}
-
-function switchSubTab(subName) {
-  document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === subName));
-  document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
-  document.getElementById(`sub-${subName}`).classList.add('active');
-}
-
-function openModal(id) {
-  if (id === 'habitModal') renderHabitList();
-  if (id === 'examModal') renderExamModal();
-  if (id === 'archiveModal') renderArchiveList();
-  if (id === 'scoreModal') populateSubjectSelect('scSubject');
-  document.getElementById(id).classList.add('open');
-  toggleSidebar(false);
-}
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-}
-
-// Header & Exam Countdown
-function updateHeaderStatus() {
-  const today = new Date();
-  const wNames = ['日','月','火','水','木','金','土'];
-  document.getElementById('todayLabel').textContent = `${today.getMonth()+1}/${today.getDate()}(${wNames[today.getDay()]})`;
-
-  const badge = document.getElementById('examCountdown');
-  if (state.exam && state.exam.start && state.exam.end) {
-    const tStr = fmtDate(today);
-    const tMs = parseDate(tStr).getTime();
-    const sMs = parseDate(state.exam.start).getTime();
-    const eMs = parseDate(state.exam.end).getTime();
-    const diffDays = Math.round((sMs - tMs) / 86400000);
-    if (tMs >= sMs && tMs <= eMs) {
-      badge.style.display = 'inline-block';
-      badge.className = 'exam-badge active-exam';
-      badge.textContent = `🔥 ${state.exam.name} 期間中`;
-    } else if (diffDays > 0 && diffDays <= 14) {
-      badge.style.display = 'inline-block';
-      badge.className = 'exam-badge';
-      badge.textContent = `🎯 ${state.exam.name}まであと${diffDays}日`;
-    } else {
-      badge.style.display = 'none';
-    }
-  } else {
-    badge.style.display = 'none';
-  }
-}
-
-// School Hours & Capacity Check
-function getDaySchoolInfo(dateObj) {
-  const dStr = fmtDate(dateObj);
-  if (state.dayOverrides[dStr]) {
-    return state.dayOverrides[dStr];
-  }
-  const w = dateObj.getDay();
-  const hol = getHolidayName(dateObj);
-  if (w === 0 || hol) return { holiday: true, startMin: 510, endMin: 960 };
-  if (w === 6) return { holiday: false, startMin: 510, endMin: 750 }; // 土曜は12:30まで
-  return { holiday: false, startMin: 510, endMin: 960 }; // 平日 8:30-16:00
-}
-
-function getEffectiveHabitBlocksForDate(dStr) {
-  const dObj = parseDate(dStr);
-  const w = dObj.getDay();
-  const list = [];
-  state.habits.forEach(h => {
-    const key = `${h.id}_${dStr}`;
-    const ex = state.habitExceptions[key];
-    if (h.day === w) {
-      if (!ex) {
-        list.push({ habitId: h.id, title: h.title, startMin: h.startMin, durMin: h.durMin, color: h.color, origDate: dStr });
-      } else if (ex.type === 'time') {
-        list.push({ habitId: h.id, title: h.title + '(変更)', startMin: ex.startMin, durMin: ex.durMin, color: h.color, origDate: dStr });
-      }
-      // skip or move -> not on this day
-    }
-  });
-  // Check habits moved TO this date
-  Object.entries(state.habitExceptions).forEach(([key, ex]) => {
-    if (ex.type === 'move' && ex.moveDate === dStr) {
-      const [hid, origDate] = key.split('_');
-      const h = state.habits.find(x => x.id === hid);
-      if (h) {
-        list.push({ habitId: h.id, title: h.title + '(振替)', startMin: ex.startMin ?? h.startMin, durMin: ex.durMin ?? h.durMin, color: h.color, origDate });
-      }
-    }
-  });
-  return list;
-}
-
-function updateCapacityBar() {
-  const dStr = fmtDate(calDate);
-  const sch = getDaySchoolInfo(calDate);
-  const sumEl = document.getElementById('daySchoolSummary');
-  if (sch.holiday) {
-    sumEl.textContent = '🏠 休校・休日（終日フリー）';
-  } else {
-    sumEl.textContent = `🏫 学校: ${minToHHMM(sch.startMin)}〜${minToHHMM(sch.endMin)}`;
-  }
-
-  // Free minutes between 06:00 (360) and 23:00 (1380)
-  const awakeMin = 17 * 60;
-  const schoolMin = sch.holiday ? 0 : Math.max(0, sch.endMin - sch.startMin);
-  const habitMin = getEffectiveHabitBlocksForDate(dStr).reduce((a, b) => a + b.durMin, 0);
-  const taskBlockMin = state.blocks.filter(b => b.date === dStr).reduce((a, b) => a + b.durMin, 0);
-  const freeMin = awakeMin - schoolMin - habitMin;
-
-  const capEl = document.getElementById('capacityIndicator');
-  if (taskBlockMin > freeMin) {
-    capEl.className = 'cap-warn';
-    capEl.textContent = `⚠️ キャパオーバー（空き${Math.round(freeMin/60*10)/10}hに対し予定${Math.round(taskBlockMin/60*10)/10}h）`;
-  } else {
-    capEl.className = 'cap-ok';
-    capEl.textContent = `空き時間: 約${Math.max(0, Math.round((freeMin - taskBlockMin)/60*10)/10)}h`;
-  }
-}
-
-// Calendar Rendering
-function setCalMode(mode) {
-  calMode = mode;
-  document.querySelectorAll('[data-calmode]').forEach(b => b.classList.toggle('active', b.dataset.calmode === mode));
-  renderCalendar();
-}
-function shiftCalDate(dir) {
-  if (calMode === 'day') calDate.setDate(calDate.getDate() + dir);
-  else if (calMode === 'week') calDate.setDate(calDate.getDate() + dir * 7);
-  else calDate.setMonth(calDate.getMonth() + dir);
-  renderCalendar();
-}
-function goToday() {
-  calDate = new Date();
-  renderCalendar();
-}
-
-function renderCalendar() {
-  updateCapacityBar();
-  const container = document.getElementById('calendarContainer');
-  const y = calDate.getFullYear();
-  const m = calDate.getMonth() + 1;
-  const d = calDate.getDate();
-  const wNames = ['日','月','火','水','木','金','土'];
-
-  if (calMode === 'month') {
-    document.getElementById('calDateLabel').textContent = `${y}年 ${m}月`;
-    renderMonthCalendar(container);
-    return;
-  }
-
-  const days = [];
-  if (calMode === 'day') {
-    document.getElementById('calDateLabel').textContent = `${m}月${d}日 (${wNames[calDate.getDay()]})`;
-    days.push(new Date(calDate));
-  } else {
-    const start = new Date(calDate);
-    start.setDate(start.getDate() - start.getDay());
-    const end = new Date(start);
-    end.setDate(end.getDate() + 6);
-    document.getElementById('calDateLabel').textContent = `${start.getMonth()+1}/${start.getDate()} 〜 ${end.getMonth()+1}/${end.getDate()}`;
-    for (let i = 0; i < 7; i++) {
-      const tmp = new Date(start);
-      tmp.setDate(start.getDate() + i);
-      days.push(tmp);
-    }
-  }
-
-  const colTemplate = `46px repeat(${days.length}, 1fr)`;
-  const todayStr = fmtDate(new Date());
-
-  let headerHtml = `<div class="time-grid-header" style="grid-template-columns:${colTemplate};"><div></div>`;
-  days.forEach(dt => {
-    const ds = fmtDate(dt);
-    const hol = getHolidayName(dt);
-    const isToday = ds === todayStr;
-    headerHtml += `<div class="tgh-cell ${hol || dt.getDay()===0 ? 'holiday':''} ${isToday ? 'today-col':''}" onclick="calDate=parseDate('${ds}'); renderCalendar();" style="cursor:pointer;">
-      ${dt.getDate()}(${wNames[dt.getDay()]})${hol ? `<div style="font-size:9px;">${hol}</div>`:''}
-    </div>`;
-  });
-  headerHtml += `</div>`;
-
-  let labelsHtml = `<div class="hour-labels">`;
-  for (let h = 5; h <= 23; h++) {
-    labelsHtml += `<div class="hour-label">${String(h).padStart(2,'0')}:00</div>`;
-  }
-  labelsHtml += `</div>`;
-
-  let colsHtml = '';
-  days.forEach(dt => {
-    const ds = fmtDate(dt);
-    const sch = getDaySchoolInfo(dt);
-    let inner = '';
-    if (!sch.holiday) {
-      const top = ((sch.startMin - 300) / 60) * 48;
-      const height = ((sch.endMin - sch.startMin) / 60) * 48;
-      if (height > 0) inner += `<div class="school-shade" style="top:${top}px; height:${height}px;">🏫 学校</div>`;
-    }
-    // Habits
-    getEffectiveHabitBlocksForDate(ds).forEach(hb => {
-      const top = ((hb.startMin - 300) / 60) * 48;
-      const height = Math.max(20, (hb.durMin / 60) * 48);
-      inner += `<div class="cal-block habit-block" style="top:${top}px; height:${height}px; background:${hb.color};"
-        onclick="openHabitExceptionModal('${hb.habitId}','${hb.origDate}')">
-        🔄 ${hb.title}
-      </div>`;
-    });
-    // Task Blocks
-    state.blocks.filter(b => b.date === ds).forEach(b => {
-      const subj = state.subjects.find(s => s.id === b.subjectId);
-      const color = subj ? subj.color : '#4f46e5';
-      const top = ((b.startMin - 300) / 60) * 48;
-      const height = Math.max(22, (b.durMin / 60) * 48);
-      inner += `<div class="cal-block" data-block-id="${b.id}" style="top:${top}px; height:${height}px; background:${color};"
-        onmousedown="startBlockDrag(event, '${b.id}', 'move')"
-        ondblclick="removeCalendarBlock('${b.id}')">
-        ${b.title} (${b.durMin}分)
-        <div class="resize-handle" onmousedown="startBlockDrag(event, '${b.id}', 'resize')"></div>
-      </div>`;
-    });
-    colsHtml += `<div class="day-col" data-date="${ds}">${inner}</div>`;
-  });
-
-  container.innerHTML = `<div class="time-grid-wrap">${headerHtml}<div class="time-grid-body" style="grid-template-columns:${colTemplate};">${labelsHtml}${colsHtml}</div></div>`;
-}
-
-function renderMonthCalendar(container) {
-  const y = calDate.getFullYear();
-  const m = calDate.getMonth();
-  const firstDay = new Date(y, m, 1);
-  const start = new Date(firstDay);
-  start.setDate(1 - firstDay.getDay());
-  const wNames = ['日','月','火','水','木','金','土'];
-
-  let html = `<div class="month-grid">`;
-  wNames.forEach((w, idx) => {
-    html += `<div class="month-head" style="${idx===0?'color:var(--danger);':''}">${w}</div>`;
-  });
-  for (let i = 0; i < 42; i++) {
-    const cur = new Date(start);
-    cur.setDate(start.getDate() + i);
-    const ds = fmtDate(cur);
-    const hol = getHolidayName(cur);
-    const isOther = cur.getMonth() !== m;
-    const blks = state.blocks.filter(b => b.date === ds);
-    let dots = blks.slice(0, 3).map(b => {
-      const s = state.subjects.find(x => x.id === b.subjectId);
-      return `<div class="month-dot" style="background:${s?s.color:'#4f46e5'};">${b.title}</div>`;
-    }).join('');
-    html += `<div class="month-cell ${isOther?'other-month':''}" onclick="calDate=parseDate('${ds}'); setCalMode('day');">
-      <div class="month-num ${hol||cur.getDay()===0?'holiday':''}">
-        <span>${cur.getDate()}</span>
-        <span style="font-size:9px;">${hol||''}</span>
-      </div>
-      ${dots}
-    </div>`;
-  }
-  html += `</div>`;
-  container.innerHTML = html;
-}
-
-// Drag & Resize Calendar Blocks
-function startBlockDrag(e, blockId, mode) {
-  e.stopPropagation();
-  const block = state.blocks.find(b => b.id === blockId);
-  if (!block) return;
-  const startY = e.clientY;
-  const origStart = block.startMin;
-  const origDur = block.durMin;
-  const cols = Array.from(document.querySelectorAll('.day-col'));
-
-  function onMove(ev) {
-    const deltaMin = Math.round(((ev.clientY - startY) / 48) * 60 / 15) * 15;
-    if (mode === 'move') {
-      block.startMin = Math.max(300, Math.min(1440 - block.durMin, origStart + deltaMin));
-      const hoverCol = cols.find(c => {
-        const r = c.getBoundingClientRect();
-        return ev.clientX >= r.left && ev.clientX <= r.right;
-      });
-      if (hoverCol) block.date = hoverCol.dataset.date;
-    } else {
-      block.durMin = Math.max(15, Math.min(1440 - block.startMin, origDur + deltaMin));
-    }
-    renderCalendar();
-  }
-  function onUp() {
-    window.removeEventListener('mousemove', onMove);
-    window.removeEventListener('mouseup', onUp);
-    saveState();
-  }
-  window.addEventListener('mousemove', onMove);
-  window.addEventListener('mouseup', onUp);
-}
-function removeCalendarBlock(id) {
-  if (confirm('この作業ブロックをカレンダーから外しますか？（タスク自体は残ります）')) {
-    state.blocks = state.blocks.filter(b => b.id !== id);
-    saveState();
-    renderCalendar();
-    renderTasks();
-  }
-}
-
-// Day Override
-function openDayOverrideModal() {
-  const ds = fmtDate(calDate);
-  const info = getDaySchoolInfo(calDate);
-  document.getElementById('overrideModalTitle').textContent = `${ds} の学校時間設定`;
-  document.getElementById('ovHoliday').checked = info.holiday;
-  document.getElementById('ovStart').value = minToHHMM(info.startMin);
-  document.getElementById('ovEnd').value = minToHHMM(info.endMin);
-  openModal('dayOverrideModal');
-}
-function saveDayOverride() {
-  const ds = fmtDate(calDate);
-  state.dayOverrides[ds] = {
-    holiday: document.getElementById('ovHoliday').checked,
-    startMin: hhmmToMin(document.getElementById('ovStart').value),
-    endMin: hhmmToMin(document.getElementById('ovEnd').value)
-  };
-  saveState();
-  closeModal('dayOverrideModal');
-  renderCalendar();
-}
-function resetDayOverride() {
-  delete state.dayOverrides[fmtDate(calDate)];
-  saveState();
-  closeModal('dayOverrideModal');
-  renderCalendar();
-}
-
-// Habit & Exceptions
-function renderHabitList() {
-  const wNames = ['日','月','火','水','木','金','土'];
-  const el = document.getElementById('habitList');
-  el.innerHTML = state.habits.map(h => `
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border:1px solid var(--border); border-radius:8px;">
-      <span><strong style="color:${h.color};">■</strong> ${h.title}（毎週${wNames[h.day]} ${minToHHMM(h.startMin)}〜${minToHHMM(h.startMin+h.durMin)}）</span>
-      <button class="btn btn-sm btn-danger" onclick="deleteHabit('${h.id}')">削除</button>
-    </div>
-  `).join('') || '<div style="font-size:12px; color:var(--text-muted);">登録された定期予定はありません</div>';
-}
-function addHabit() {
-  const title = document.getElementById('hbTitle').value.trim();
+/* Tasks */
+function addTask() {
+  const title = document.getElementById('taskTitle').value.trim();
   if (!title) return;
-  const startMin = hhmmToMin(document.getElementById('hbStart').value);
-  const endMin = hhmmToMin(document.getElementById('hbEnd').value);
-  state.habits.push({
-    id: 'h' + Date.now(),
-    title,
-    day: Number(document.getElementById('hbDay').value),
-    startMin,
-    durMin: Math.max(15, endMin - startMin),
-    color: document.getElementById('hbColor').value
-  });
-  document.getElementById('hbTitle').value = '';
-  saveState();
-  renderHabitList();
-  renderCalendar();
+  db.tasks.push({ id: Date.now(), title, due: document.getElementById('taskDue').value, done: false });
+  document.getElementById('taskTitle').value = '';
+  save(); renderTasks();
 }
-function deleteHabit(id) {
-  state.habits = state.habits.filter(h => h.id !== id);
-  saveState();
-  renderHabitList();
-  renderCalendar();
-}
-function openHabitExceptionModal(habitId, origDate) {
-  const h = state.habits.find(x => x.id === habitId);
-  if (!h) return;
-  document.getElementById('hexTitle').textContent = `「${h.title}」(${origDate}) の変更`;
-  document.getElementById('hexHabitId').value = habitId;
-  document.getElementById('hexDate').value = origDate;
-  document.getElementById('hexMoveDate').value = origDate;
-  document.getElementById('hexStart').value = minToHHMM(h.startMin);
-  document.getElementById('hexEnd').value = minToHHMM(h.startMin + h.durMin);
-  toggleHexFields();
-  openModal('habitExModal');
-}
-function toggleHexFields() {
-  const type = document.getElementById('hexType').value;
-  document.getElementById('hexDateRow').style.display = type === 'move' ? 'block' : 'none';
-  document.getElementById('hexTimeRow').style.display = (type === 'time' || type === 'move') ? 'grid' : 'none';
-}
-function saveHabitException() {
-  const hid = document.getElementById('hexHabitId').value;
-  const d = document.getElementById('hexDate').value;
-  const type = document.getElementById('hexType').value;
-  const startMin = hhmmToMin(document.getElementById('hexStart').value);
-  const durMin = Math.max(15, hhmmToMin(document.getElementById('hexEnd').value) - startMin);
-  state.habitExceptions[`${hid}_${d}`] = {
-    type,
-    moveDate: document.getElementById('hexMoveDate').value,
-    startMin,
-    durMin
-  };
-  saveState();
-  closeModal('habitExModal');
-  renderCalendar();
-}
-function clearHabitException() {
-  const hid = document.getElementById('hexHabitId').value;
-  const d = document.getElementById('hexDate').value;
-  delete state.habitExceptions[`${hid}_${d}`];
-  saveState();
-  closeModal('habitExModal');
-  renderCalendar();
-}
-
-// Tasks Management (Auto-archive 3 days after completion)
-function autoArchiveOldTasks() {
-  const now = Date.now();
-  const threeDaysMs = 3 * 86400000;
-  state.tasks.forEach(t => {
-    if (t.doneAt && !t.archived && (now - t.doneAt > threeDaysMs)) {
-      t.archived = true;
-    }
-  });
-}
-
-function setTaskFilter(f) {
-  taskFilter = f;
-  document.querySelectorAll('[data-tfilter]').forEach(b => b.classList.toggle('active', b.dataset.tfilter === f));
-  renderTasks();
-}
-
 function renderTasks() {
-  autoArchiveOldTasks();
-  const listEl = document.getElementById('taskList');
-  const todayStr = fmtDate(new Date());
-  const scheduledIds = new Set(state.blocks.map(b => b.taskId));
-  const sortMode = document.getElementById('taskSort').value;
-
-  let items = state.tasks.filter(t => !t.archived);
-  if (taskFilter === 'today') items = items.filter(t => t.due === todayStr || state.blocks.some(b => b.taskId === t.id && b.date === todayStr));
-  if (taskFilter === 'unscheduled') items = items.filter(t => !scheduledIds.has(t.id) && !t.doneAt);
-
-  items.sort((a, b) => {
-    if (!!a.doneAt !== !!b.doneAt) return a.doneAt ? 1 : -1;
-    if (sortMode === 'due') return (a.due || '9999').localeCompare(b.due || '9999');
-    if (sortMode === 'rem') return (b.totalMin - b.doneMin) - (a.totalMin - a.doneMin);
-    return a.subjectId.localeCompare(b.subjectId);
-  });
-
-  listEl.innerHTML = items.map(t => {
-    const subj = state.subjects.find(s => s.id === t.subjectId) || { name: '一般', color: '#4f46e5' };
-    const remMin = Math.max(0, t.totalMin - t.doneMin);
-    const pct = t.totalMin > 0 ? Math.min(100, Math.round((t.doneMin / t.totalMin) * 100)) : 0;
-    return `
-      <div class="task-item ${t.doneAt ? 'done' : ''}" style="border-left-color:${subj.color};" onclick="openEditTaskModal('${t.id}')">
-        <div class="task-top">
-          <input type="checkbox" class="task-check" ${t.doneAt ? 'checked' : ''} onclick="event.stopPropagation(); toggleTaskDone('${t.id}')">
-          <div class="task-title">${t.title}</div>
-        </div>
-        <div class="task-meta">
-          <span>${subj.name} ・ 期限 ${t.due ? t.due.slice(5) : 'なし'}</span>
-          <span>残り ${remMin}分</span>
-        </div>
-        <div class="thin-progress">
-          <div class="thin-progress-fill" style="width:${pct}%; background:${subj.color};"></div>
-        </div>
+  const sorted = [...db.tasks].sort((a, b) => a.done - b.done || (a.due || '9999').localeCompare(b.due || '9999'));
+  document.getElementById('taskList').innerHTML = sorted.map(t => `
+    <div class="item-row">
+      <div class="item-left">
+        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="tToggle(${t.id})">
+        <span class="${t.done ? 'done-text' : ''}">${t.title}</span>
       </div>
-    `;
-  }).join('') || '<div style="text-align:center; color:var(--text-muted); font-size:13px; padding:24px 0;">該当するタスクはありません</div>';
-
-  populateTimerTaskSelect();
-}
-
-function toggleTaskDone(id) {
-  const t = state.tasks.find(x => x.id === id);
-  if (!t) return;
-  if (t.doneAt) {
-    t.doneAt = null;
-  } else {
-    t.doneAt = Date.now();
-    t.doneMin = t.totalMin;
-  }
-  saveState();
-  renderTasks();
-}
-
-function populateSubjectSelect(elId) {
-  const el = document.getElementById(elId);
-  el.innerHTML = state.subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-}
-
-function openNewTaskModal() {
-  populateSubjectSelect('tdSubject');
-  document.getElementById('taskModalHeading').textContent = '新規タスク追加';
-  document.getElementById('editTaskId').value = '';
-  document.getElementById('tdTitle').value = '';
-  document.getElementById('tdDue').value = offsetDateStr(3);
-  document.getElementById('tdTotalMin').value = 60;
-  document.getElementById('tdDoneMin').value = 0;
-  document.getElementById('tdTotalPages').value = '';
-  document.getElementById('tdDonePages').value = '';
-  document.getElementById('placeDate').value = fmtDate(calDate);
-  document.getElementById('deleteTaskBtn').style.display = 'none';
-  currentEditingTaskSubtasks = [];
-  renderSubtasksInModal();
-  updateTaskCalcPreview();
-  openModal('taskDetailModal');
-}
-
-function openEditTaskModal(id) {
-  const t = state.tasks.find(x => x.id === id);
-  if (!t) return;
-  populateSubjectSelect('tdSubject');
-  document.getElementById('taskModalHeading').textContent = 'タスク詳細・進捗管理';
-  document.getElementById('editTaskId').value = t.id;
-  document.getElementById('tdTitle').value = t.title;
-  document.getElementById('tdSubject').value = t.subjectId;
-  document.getElementById('tdDue').value = t.due || '';
-  document.getElementById('tdTotalMin').value = t.totalMin;
-  document.getElementById('tdDoneMin').value = t.doneMin;
-  document.getElementById('tdTotalPages').value = t.totalPages || '';
-  document.getElementById('tdDonePages').value = t.donePages || '';
-  document.getElementById('placeDate').value = fmtDate(calDate);
-  document.getElementById('deleteTaskBtn').style.display = 'inline-flex';
-  currentEditingTaskSubtasks = structuredClone(t.subtasks || []);
-  renderSubtasksInModal();
-  updateTaskCalcPreview();
-  openModal('taskDetailModal');
-}
-
-function syncPagesToMinutes() {
-  const tp = Number(document.getElementById('tdTotalPages').value);
-  const dp = Number(document.getElementById('tdDonePages').value);
-  const tm = Number(document.getElementById('tdTotalMin').value);
-  if (tp > 0 && dp >= 0) {
-    const ratio = Math.min(1, dp / tp);
-    document.getElementById('tdDoneMin').value = Math.round(tm * ratio);
-  }
-  updateTaskCalcPreview();
-}
-
-function updateTaskCalcPreview() {
-  const total = Number(document.getElementById('tdTotalMin').value) || 0;
-  const done = Number(document.getElementById('tdDoneMin').value) || 0;
-  const rem = Math.max(0, total - done);
-  const dueStr = document.getElementById('tdDue').value;
-  const guideEl = document.getElementById('backwardGuideText');
-  if (!dueStr) {
-    guideEl.textContent = `残り所要時間: ${rem}分`;
-    return;
-  }
-  const days = Math.max(1, Math.round((parseDate(dueStr) - parseDate(fmtDate(new Date()))) / 86400000));
-  const perDay = Math.ceil(rem / days);
-  guideEl.textContent = `期限まであと${days}日 → 1日あたり約 ${perDay}分（残り計 ${rem}分）ペースで完了！`;
-}
-
-function renderSubtasksInModal() {
-  const el = document.getElementById('subtaskList');
-  el.innerHTML = currentEditingTaskSubtasks.map((st, idx) => `
-    <div style="display:flex; align-items:center; gap:6px; font-size:13px;">
-      <input type="checkbox" ${st.done ? 'checked' : ''} onchange="currentEditingTaskSubtasks[${idx}].done=this.checked">
-      <span style="flex:1; ${st.done?'text-decoration:line-through;color:var(--text-muted);':''}">${st.text}</span>
-      <button class="btn btn-sm" onclick="currentEditingTaskSubtasks.splice(${idx},1); renderSubtasksInModal();">✕</button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="meta">${t.due ? t.due.slice(5) : ''}</span>
+        <button class="btn btn-sm btn-ghost" onclick="tDel(${t.id})">削除</button>
+      </div>
     </div>
-  `).join('');
+  `).join('') || '<div class="meta">タスクはありません</div>';
 }
-function addSubtaskItem() {
-  const inp = document.getElementById('newSubtaskInput');
-  if (!inp.value.trim()) return;
-  currentEditingTaskSubtasks.push({ text: inp.value.trim(), done: false });
-  inp.value = '';
-  renderSubtasksInModal();
-}
+function tToggle(id) { const t = db.tasks.find(x => x.id === id); if (t) t.done = !t.done; save(); renderTasks(); }
+function tDel(id) { db.tasks = db.tasks.filter(x => x.id !== id); save(); renderTasks(); }
 
-function saveTaskDetail() {
-  const title = document.getElementById('tdTitle').value.trim();
+/* Calendar */
+function addEvent() {
+  const title = document.getElementById('calTitle').value.trim();
+  const date = document.getElementById('calDate').value || todayStr();
   if (!title) return;
-  const id = document.getElementById('editTaskId').value;
-  const payload = {
-    title,
-    subjectId: document.getElementById('tdSubject').value,
-    due: document.getElementById('tdDue').value,
-    totalMin: Math.max(5, Number(document.getElementById('tdTotalMin').value) || 30),
-    doneMin: Math.max(0, Number(document.getElementById('tdDoneMin').value) || 0),
-    totalPages: Number(document.getElementById('tdTotalPages').value) || 0,
-    donePages: Number(document.getElementById('tdDonePages').value) || 0,
-    subtasks: currentEditingTaskSubtasks
-  };
-  if (id) {
-    const t = state.tasks.find(x => x.id === id);
-    Object.assign(t, payload);
-  } else {
-    state.tasks.push({ id: 't' + Date.now(), ...payload, doneAt: null });
-  }
-  saveState();
-  closeModal('taskDetailModal');
-  renderTasks();
+  db.events.push({ id: Date.now(), date, time: document.getElementById('calTime').value, title });
+  document.getElementById('calTitle').value = '';
+  save(); renderCal();
 }
-
-function deleteCurrentTask() {
-  const id = document.getElementById('editTaskId').value;
-  state.tasks = state.tasks.filter(t => t.id !== id);
-  state.blocks = state.blocks.filter(b => b.taskId !== id);
-  saveState();
-  closeModal('taskDetailModal');
-  renderTasks();
-  renderCalendar();
-}
-
-function placeTaskOnCalendar() {
-  saveTaskDetail();
-  const title = document.getElementById('tdTitle').value.trim();
-  const latestTask = state.tasks[state.tasks.length - 1];
-  const taskId = document.getElementById('editTaskId').value || latestTask.id;
-  const task = state.tasks.find(t => t.id === taskId);
-  const rem = Math.max(15, Math.min(120, (task.totalMin - task.doneMin) || 45));
-  state.blocks.push({
-    id: 'b' + Date.now(),
-    taskId: task.id,
-    title: task.title,
-    subjectId: task.subjectId,
-    date: document.getElementById('placeDate').value || fmtDate(calDate),
-    startMin: hhmmToMin(document.getElementById('placeStart').value || '17:00'),
-    durMin: rem
-  });
-  saveState();
-  renderCalendar();
-  renderTasks();
-}
-
-function processBulkTasks() {
-  const lines = document.getElementById('bulkInput').value.split('\n').map(l => l.trim()).filter(Boolean);
-  lines.forEach((line, idx) => {
-    const [subjName, title, due, minStr] = line.split(',').map(s => s.trim());
-    if (!title) return;
-    const subj = state.subjects.find(s => s.name === subjName) || state.subjects[0];
-    state.tasks.push({
-      id: 't' + Date.now() + idx,
-      title,
-      subjectId: subj.id,
-      due: due || offsetDateStr(3),
-      totalMin: Number(minStr) || 30,
-      doneMin: 0,
-      totalPages: 0,
-      donePages: 0,
-      subtasks: [],
-      doneAt: null
-    });
-  });
-  document.getElementById('bulkInput').value = '';
-  saveState();
-  closeModal('bulkTaskModal');
-  renderTasks();
-}
-
-// Timer Logic
-function populateTimerTaskSelect() {
-  const sel = document.getElementById('timerTaskSelect');
-  const prev = sel.value;
-  const activeTasks = state.tasks.filter(t => !t.doneAt && !t.archived);
-  sel.innerHTML = `<option value="">（タスク指定なし・自由学習）</option>` +
-    activeTasks.map(t => `<option value="${t.id}">${t.title}</option>`).join('');
-  if (activeTasks.some(t => t.id === prev)) sel.value = prev;
-}
-
-function setTimerMode(mode) {
-  timerMode = mode;
-  pomoPhase = 'work';
-  document.getElementById('modeNormalBtn').classList.toggle('active', mode === 'normal');
-  document.getElementById('modePomoBtn').classList.toggle('active', mode === 'pomodoro');
-  setTimerMinutes(mode === 'pomodoro' ? 25 : 25);
-}
-
-function setTimerMinutes(mins) {
-  if (timerRunning) return;
-  const m = Math.max(1, Math.min(180, mins || 25));
-  timerBaseSec = m * 60;
-  timerRemainSec = timerBaseSec;
-  timerOvertimeSec = 0;
-  document.getElementById('customMinInput').value = m;
-  updateTimerUI();
-}
-
-function adjustTimerMinutes(delta) {
-  const curMin = Math.max(1, Math.round(timerRemainSec / 60) + delta);
-  if (!timerRunning) {
-    setTimerMinutes(curMin);
-  } else {
-    timerRemainSec = Math.max(10, timerRemainSec + delta * 60);
-    timerBaseSec = Math.max(timerBaseSec, timerRemainSec);
-    updateTimerUI();
-  }
-}
-
-function toggleTimer() {
-  if (timerRunning) {
-    clearInterval(timerInterval);
-    timerRunning = false;
-    document.getElementById('timerStartBtn').textContent = '▶ 再開';
-  } else {
-    timerRunning = true;
-    document.getElementById('timerStartBtn').textContent = '⏸ 一時停止';
-    timerInterval = setInterval(() => {
-      if (timerRemainSec > 0) {
-        timerRemainSec--;
-        if (timerRemainSec === 0 && timerMode === 'pomodoro') {
-          if (pomoPhase === 'work') {
-            recordStudyMinutes(25);
-            pomoPhase = 'break';
-            timerBaseSec = 5 * 60;
-            timerRemainSec = 5 * 60;
-          } else {
-            pomoPhase = 'work';
-            timerBaseSec = 25 * 60;
-            timerRemainSec = 25 * 60;
-          }
-        }
-      } else {
-        timerOvertimeSec++;
-      }
-      updateTimerUI();
-    }, 1000);
-  }
-  updateTimerUI();
-}
-
-function resetTimer() {
-  clearInterval(timerInterval);
-  timerRunning = false;
-  pomoPhase = 'work';
-  timerRemainSec = timerBaseSec;
-  timerOvertimeSec = 0;
-  document.getElementById('timerStartBtn').textContent = '▶ スタート';
-  updateTimerUI();
-}
-
-function finishAndRecordTimer() {
-  const elapsedSec = (timerBaseSec - timerRemainSec) + timerOvertimeSec;
-  const mins = Math.max(1, Math.round(elapsedSec / 60));
-  if (elapsedSec >= 10) {
-    recordStudyMinutes(mins);
-    alert(`${mins}分の学習を記録しました！`);
-  }
-  resetTimer();
-  renderAnalytics();
-}
-
-function recordStudyMinutes(mins) {
-  const taskId = document.getElementById('timerTaskSelect').value;
-  let subjectId = state.subjects[0]?.id || 's1';
-  if (taskId) {
-    const t = state.tasks.find(x => x.id === taskId);
-    if (t) {
-      t.doneMin += mins;
-      subjectId = t.subjectId;
-    }
-  }
-  state.studyLogs.push({ date: fmtDate(new Date()), subjectId, minutes: mins });
-  saveState();
-  renderTasks();
-}
-
-function updateTimerUI() {
-  const disp = document.getElementById('timerDisplay');
-  const overEl = document.getElementById('timerOvertimeLabel');
-  const phaseEl = document.getElementById('timerPhaseLabel');
-  const ring = document.getElementById('timerRing');
-  const mini = document.getElementById('miniTimer');
-  const miniTxt = document.getElementById('miniTimerText');
-
-  const m = Math.floor(timerRemainSec / 60);
-  const s = timerRemainSec % 60;
-  const str = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-  disp.textContent = str;
-
-  if (timerMode === 'pomodoro') {
-    phaseEl.textContent = pomoPhase === 'work' ? '🍅 ポモドーロ集中' : '☕ 5分休憩中';
-  } else {
-    phaseEl.textContent = '集中タイマー';
-  }
-
-  if (timerOvertimeSec > 0) {
-    const om = Math.floor(timerOvertimeSec / 60);
-    const os = timerOvertimeSec % 60;
-    overEl.style.display = 'block';
-    overEl.textContent = `超過 +${String(om).padStart(2,'0')}:${String(os).padStart(2,'0')}`;
-    ring.style.stroke = 'var(--danger)';
-  } else {
-    overEl.style.display = 'none';
-    ring.style.stroke = pomoPhase === 'break' ? 'var(--success)' : 'var(--primary)';
-  }
-
-  const ratio = timerBaseSec > 0 ? timerRemainSec / timerBaseSec : 0;
-  ring.style.strokeDashoffset = 578 * (1 - ratio);
-
-  mini.classList.toggle('visible', timerRunning || timerOvertimeSec > 0);
-  miniTxt.textContent = timerOvertimeSec > 0 ? `+${Math.floor(timerOvertimeSec/60)}m` : str;
-}
-
-// Analytics & Scores
-function renderAnalytics() {
-  const weekAgo = offsetDateStr(-6);
-  const logs = state.studyLogs.filter(l => l.date >= weekAgo);
-  const totalMin = logs.reduce((a, b) => a + b.minutes, 0);
-  document.getElementById('weeklyTotalLabel').textContent = `合計 ${(totalMin / 60).toFixed(1)}h`;
-
-  const maxSubMin = Math.max(60, ...state.subjects.map(s => logs.filter(l => l.subjectId === s.id).reduce((a,b)=>a+b.minutes, 0)));
-  document.getElementById('studyChartContainer').innerHTML = state.subjects.map(s => {
-    const sm = logs.filter(l => l.subjectId === s.id).reduce((a, b) => a + b.minutes, 0);
-    const pct = Math.round((sm / maxSubMin) * 100);
-    return `
-      <div class="bar-row">
-        <div class="bar-label"><span>${s.name}</span><span>${sm}分 (${(sm/60).toFixed(1)}h)</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${s.color};"></div></div>
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('scoreChartContainer').innerHTML = state.scores.slice(-6).map(sc => {
-    const subj = state.subjects.find(s => s.id === sc.subjectId) || { name: '教科', color: '#4f46e5' };
-    return `
-      <div class="bar-row">
-        <div class="bar-label">
-          <span>${sc.testName}・${subj.name}</span>
-          <span><strong>${sc.score}点</strong> <small style="color:var(--text-muted);">(平均 ${sc.avg})</small></span>
+function renderCal() {
+  const groups = {};
+  [...db.events].sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))
+    .forEach(e => (groups[e.date] ||= []).push(e));
+  document.getElementById('calList').innerHTML = Object.entries(groups).map(([date, list]) => `
+    <div class="cal-group">
+      <div class="cal-date">${date}</div>
+      ${list.map(e => `
+        <div class="item-row">
+          <div class="item-left"><span class="meta">${e.time || '--:--'}</span><span>${e.title}</span></div>
+          <button class="btn btn-sm btn-ghost" onclick="eDel(${e.id})">削除</button>
         </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${sc.score}%; background:${subj.color};"></div></div>
+      `).join('')}
+    </div>
+  `).join('') || '<div class="meta">予定はありません</div>';
+}
+function eDel(id) { db.events = db.events.filter(x => x.id !== id); save(); renderCal(); }
+
+/* Submissions */
+function addSub() {
+  const title = document.getElementById('subTitle').value.trim();
+  if (!title) return;
+  db.subs.push({ id: Date.now(), subj: document.getElementById('subSubj').value.trim() || '教科', title, due: document.getElementById('subDue').value, st: 0 });
+  document.getElementById('subTitle').value = '';
+  save(); renderSubs();
+}
+function renderSubs() {
+  const lbl = ['未着手', '進行中', '提出済'];
+  document.getElementById('subList').innerHTML = db.subs.map(s => `
+    <div class="item-row">
+      <div class="item-left">
+        <span class="chip s${s.st}" onclick="sCycle(${s.id})">${lbl[s.st]}</span>
+        <span class="meta">${s.subj}</span>
+        <span>${s.title}</span>
       </div>
-    `;
-  }).join('') || '<div style="font-size:13px; color:var(--text-muted);">テスト結果がまだありません</div>';
-}
-
-function addScoreRecord() {
-  state.scores.push({
-    id: 'sc' + Date.now(),
-    testName: document.getElementById('scTestName').value.trim() || 'テスト',
-    subjectId: document.getElementById('scSubject').value,
-    score: Number(document.getElementById('scScore').value) || 0,
-    avg: Number(document.getElementById('scAvg').value) || 0
-  });
-  saveState();
-  closeModal('scoreModal');
-  renderAnalytics();
-}
-
-// School & Memo
-function renderMatrix() {
-  const labels = ['未着手', '進行中', '提出済'];
-  let html = `<table class="matrix-table"><thead><tr><th>教科</th>`;
-  state.submissionCols.forEach(c => html += `<th>${c}</th>`);
-  html += `</tr></thead><tbody>`;
-  state.subjects.forEach(s => {
-    html += `<tr><td style="font-weight:700; color:${s.color};">${s.name}</td>`;
-    state.submissionCols.forEach(c => {
-      const k = `${s.id}_${c}`;
-      const st = state.submissions[k] || 0;
-      html += `<td><span class="status-pill st-${st}" onclick="cycleMatrix('${k}')">${labels[st]}</span></td>`;
-    });
-    html += `</tr>`;
-  });
-  html += `</tbody></table>`;
-  document.getElementById('matrixContainer').innerHTML = html;
-}
-function cycleMatrix(key) {
-  state.submissions[key] = ((state.submissions[key] || 0) + 1) % 3;
-  saveState();
-  renderMatrix();
-}
-function addSubmissionCol() {
-  const name = prompt('追加する提出物・種別名（例: レポート）');
-  if (name && name.trim()) {
-    state.submissionCols.push(name.trim());
-    saveState();
-    renderMatrix();
-  }
-}
-
-function renderTimetable() {
-  const days = ['月','火','水','木','金','土'];
-  let html = `<table class="matrix-table"><thead><tr><th>限</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>`;
-  for (let p = 1; p <= 7; p++) {
-    html += `<tr><th>${p}</th>`;
-    for (let d = 1; d <= 6; d++) {
-      const k = `${d}_${p}`;
-      const val = state.timetable[k] || '';
-      html += `<td onclick="editTimetableCell('${k}')" style="cursor:pointer; min-width:64px;">${val || '<span style="color:#cbd5e1;">-</span>'}</td>`;
-    }
-    html += `</tr>`;
-  }
-  html += `</tbody></table>`;
-  document.getElementById('timetableContainer').innerHTML = html;
-}
-function editTimetableCell(key) {
-  const val = prompt('教科・科目名を入力（空欄でクリア）', state.timetable[key] || '');
-  if (val !== null) {
-    state.timetable[key] = val.trim();
-    saveState();
-    renderTimetable();
-  }
-}
-
-function renderBelongings() {
-  const day = document.getElementById('belongingDaySelect').value;
-  const list = state.belongings[day] || [];
-  document.getElementById('belongingsList').innerHTML = list.map((item, idx) => `
-    <label style="display:flex; align-items:center; justify-content:space-between; padding:6px 8px; background:var(--surface-sub); border-radius:6px; font-size:13px;">
-      <span><input type="checkbox" style="margin-right:6px;">${item}</span>
-      <button class="btn btn-sm" onclick="removeBelonging('${day}', ${idx})">✕</button>
-    </label>
-  `).join('') || '<div style="font-size:12px; color:var(--text-muted);">登録なし</div>';
-}
-function addBelonging() {
-  const day = document.getElementById('belongingDaySelect').value;
-  const inp = document.getElementById('newBelongingInput');
-  if (!inp.value.trim()) return;
-  if (!state.belongings[day]) state.belongings[day] = [];
-  state.belongings[day].push(inp.value.trim());
-  inp.value = '';
-  saveState();
-  renderBelongings();
-}
-function removeBelonging(day, idx) {
-  state.belongings[day].splice(idx, 1);
-  saveState();
-  renderBelongings();
-}
-
-// Memos
-function renderMemos() {
-  if (!state.memos.length) {
-    state.memos.push({ id: 'm' + Date.now(), title: '新規メモ', body: '', checklistMode: false });
-    state.activeMemoId = state.memos[0].id;
-  }
-  const active = state.memos.find(m => m.id === state.activeMemoId) || state.memos[0];
-  state.activeMemoId = active.id;
-
-  document.getElementById('memoListContainer').innerHTML = state.memos.map(m => `
-    <div class="memo-list-item ${m.id === active.id ? 'active' : ''}" onclick="selectMemo('${m.id}')">
-      <div style="font-weight:700; font-size:13px;">${m.title || '無題のメモ'}</div>
-      <div style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.body.slice(0, 30) || '内容なし'}</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="meta">${s.due ? s.due.slice(5) : ''}</span>
+        <button class="btn btn-sm btn-ghost" onclick="sDel(${s.id})">削除</button>
+      </div>
     </div>
-  `).join('');
+  `).join('') || '<div class="meta">提出物はありません</div>';
+}
+function sCycle(id) { const s = db.subs.find(x => x.id === id); if (s) s.st = (s.st + 1) % 3; save(); renderSubs(); }
+function sDel(id) { db.subs = db.subs.filter(x => x.id !== id); save(); renderSubs(); }
 
-  document.getElementById('memoTitleInput').value = active.title;
-  document.getElementById('memoBodyInput').value = active.body;
-  applyMemoChecklistView(active);
+/* Belongings */
+function addBag() {
+  const text = document.getElementById('bagText').value.trim();
+  const d = document.getElementById('bagDay').value;
+  if (!text) return;
+  (db.bags[d] ||= []).push({ text, done: false });
+  document.getElementById('bagText').value = '';
+  save(); renderBag();
 }
-function selectMemo(id) {
-  state.activeMemoId = id;
-  renderMemos();
-}
-function createNewMemo() {
-  const m = { id: 'm' + Date.now(), title: '新しいメモ', body: '', checklistMode: false };
-  state.memos.unshift(m);
-  state.activeMemoId = m.id;
-  saveState();
-  renderMemos();
-}
-function saveCurrentMemo() {
-  const active = state.memos.find(m => m.id === state.activeMemoId);
-  if (!active) return;
-  active.title = document.getElementById('memoTitleInput').value;
-  active.body = document.getElementById('memoBodyInput').value;
-  saveState();
-}
-function deleteCurrentMemo() {
-  state.memos = state.memos.filter(m => m.id !== state.activeMemoId);
-  saveState();
-  renderMemos();
-}
-function toggleMemoChecklistMode() {
-  const active = state.memos.find(m => m.id === state.activeMemoId);
-  if (!active) return;
-  active.checklistMode = !active.checklistMode;
-  saveState();
-  applyMemoChecklistView(active);
-}
-function applyMemoChecklistView(memo) {
-  const editor = document.getElementById('memoBodyInput');
-  const view = document.getElementById('memoChecklistView');
-  const btn = document.getElementById('memoChecklistToggleBtn');
-  if (memo.checklistMode) {
-    editor.style.display = 'none';
-    view.style.display = 'block';
-    btn.textContent = '✏️ テキスト編集に戻る';
-    const lines = memo.body.split('\n');
-    view.innerHTML = lines.map((line, idx) => {
-      if (line.startsWith('- [x] ')) {
-        return `<div style="margin-bottom:6px;"><label><input type="checkbox" checked onchange="toggleMemoLineCheck(${idx})"> <s>${line.slice(6)}</s></label></div>`;
-      } else if (line.startsWith('- ')) {
-        return `<div style="margin-bottom:6px;"><label><input type="checkbox" onchange="toggleMemoLineCheck(${idx})"> ${line.slice(2)}</label></div>`;
-      }
-      return `<div style="margin-bottom:6px;">${line || '<br>'}</div>`;
-    }).join('');
-  } else {
-    editor.style.display = 'block';
-    view.style.display = 'none';
-    btn.textContent = '☑️ チェックリスト表示';
-  }
-}
-function toggleMemoLineCheck(idx) {
-  const active = state.memos.find(m => m.id === state.activeMemoId);
-  const lines = active.body.split('\n');
-  if (lines[idx].startsWith('- [x] ')) lines[idx] = '- ' + lines[idx].slice(6);
-  else if (lines[idx].startsWith('- ')) lines[idx] = '- [x] ' + lines[idx].slice(2);
-  active.body = lines.join('\n');
-  saveState();
-  renderMemos();
-}
-function generateExamScopeMemo() {
-  const lines = state.subjects.map(s => {
-    const related = state.tasks.filter(t => t.subjectId === s.id && !t.archived).map(t => t.title).join(' / ');
-    return `- 【${s.name}】${related || '教科書・ワーク範囲を確認'}`;
-  });
-  const m = {
-    id: 'm' + Date.now(),
-    title: `🎯 ${state.exam?.name || '定期考査'} 試験範囲まとめ`,
-    body: lines.join('\n'),
-    checklistMode: true
-  };
-  state.memos.unshift(m);
-  state.activeMemoId = m.id;
-  saveState();
-  renderMemos();
-}
-
-// Exam, Subjects, Archive, Backup
-function renderExamModal() {
-  document.getElementById('exName').value = state.exam?.name || '';
-  document.getElementById('exStart').value = state.exam?.start || '';
-  document.getElementById('exEnd').value = state.exam?.end || '';
-  document.getElementById('subjectChips').innerHTML = state.subjects.map(s => `
-    <span style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:20px; background:${s.color}20; color:${s.color}; font-weight:700; font-size:12px;">
-      ${s.name}
-    </span>
-  `).join('');
-}
-function saveExamSetting() {
-  state.exam = {
-    name: document.getElementById('exName').value.trim() || '定期考査',
-    start: document.getElementById('exStart').value,
-    end: document.getElementById('exEnd').value
-  };
-  saveState();
-  updateHeaderStatus();
-  closeModal('examModal');
-}
-function addSubject() {
-  const name = document.getElementById('newSubjName').value.trim();
-  if (!name) return;
-  state.subjects.push({ id: 's' + Date.now(), name, color: document.getElementById('newSubjColor').value });
-  document.getElementById('newSubjName').value = '';
-  saveState();
-  renderExamModal();
-  renderTasks();
-}
-
-function renderArchiveList() {
-  const archived = state.tasks.filter(t => t.archived);
-  document.getElementById('archiveList').innerHTML = archived.map(t => `
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border:1px solid var(--border); border-radius:8px;">
-      <span>${t.title}</span>
-      <button class="btn btn-sm" onclick="restoreTask('${t.id}')">復元</button>
+function renderBag() {
+  const d = document.getElementById('bagDay').value;
+  const list = db.bags[d] || [];
+  document.getElementById('bagList').innerHTML = list.map((b, i) => `
+    <div class="item-row">
+      <div class="item-left">
+        <input type="checkbox" ${b.done ? 'checked' : ''} onchange="bToggle('${d}', ${i})">
+        <span class="${b.done ? 'done-text' : ''}">${b.text}</span>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="bDel('${d}', ${i})">削除</button>
     </div>
-  `).join('') || '<div style="font-size:13px; color:var(--text-muted);">履歴に移動したタスクはまだありません</div>';
+  `).join('') || '<div class="meta">持ち物は登録されていません</div>';
 }
-function restoreTask(id) {
-  const t = state.tasks.find(x => x.id === id);
-  if (t) { t.archived = false; t.doneAt = null; }
-  saveState();
-  renderArchiveList();
-  renderTasks();
+function bToggle(d, i) { db.bags[d][i].done = !db.bags[d][i].done; save(); renderBag(); }
+function bDel(d, i) { db.bags[d].splice(i, 1); save(); renderBag(); }
+
+/* Memo */
+function saveMemo() {
+  db.memo = document.getElementById('memoInput').value;
+  save();
+  document.getElementById('memoSaved').textContent = '保存済み';
 }
 
-function exportJSON() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+/* Backup */
+function exportJson() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `studyflow_backup_${fmtDate(new Date())}.json`;
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+  a.download = `studyflow_${todayStr()}.json`;
   a.click();
 }
-function importJSON(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      state = { ...structuredClone(DEFAULT_DATA), ...JSON.parse(ev.target.result) };
-      saveState();
-      location.reload();
-    } catch {
-      alert('JSONファイルの読み込みに失敗しました');
-    }
+function importJson(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try { db = JSON.parse(ev.target.result); save(); location.reload(); }
+    catch { alert('読み込みに失敗しました'); }
   };
-  reader.readAsText(file);
-}
-function resetAllData() {
-  if (confirm('すべてのデータを初期状態に戻しますか？')) {
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
-  }
+  r.readAsText(f);
 }
 
-// Init
-(function init() {
-  const todayDow = new Date().getDay();
-  if (todayDow >= 1 && todayDow <= 6) {
-    document.getElementById('belongingDaySelect').value = String(todayDow);
-  }
-  updateHeaderStatus();
-  renderCalendar();
-  renderTasks();
-  updateTimerUI();
-})();
+/* Init */
+document.getElementById('taskDue').value = todayStr();
+document.getElementById('calDate').value = todayStr();
+document.getElementById('subDue').value = todayStr();
+const dow = new Date().getDay();
+if (dow >= 1 && dow <= 6) document.getElementById('bagDay').value = String(dow);
+document.getElementById('memoInput').value = db.memo || '';
+
+renderTasks(); renderCal(); renderSubs(); renderBag(); drawT();
 </script>
 </body>
 </html>
