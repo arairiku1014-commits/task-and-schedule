@@ -55,12 +55,22 @@
   .nav-btn:hover { background: #f3f4f6; color: var(--text); }
   .nav-btn.active { background: #f3f4f6; color: var(--text); font-weight: 600; }
   .nav-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; }
-  .side-foot { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+
+  .side-bottom { display: flex; flex-direction: column; gap: 6px; }
+  .side-clock {
+    padding: 6px 10px 4px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .side-time { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .side-date { font-size: 12px; color: var(--muted); }
+  .side-foot { border-top: 1px solid var(--border); padding-top: 8px; }
 
   /* Collapsed Sidebar (Icon only) */
   body.side-collapsed .sidebar { width: var(--sidebar-mini); padding: 14px 8px; }
   body.side-collapsed .logo,
-  body.side-collapsed .nav-label { display: none; }
+  body.side-collapsed .nav-label,
+  body.side-collapsed .side-clock { display: none; }
   body.side-collapsed .side-top-row { justify-content: center; padding-left: 0; padding-right: 0; }
   body.side-collapsed .nav-btn { justify-content: center; padding: 10px; }
   body.side-collapsed .main { margin-left: var(--sidebar-mini); }
@@ -75,25 +85,44 @@
   .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
   .page-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
 
-  /* Cards & Grid */
-  .home-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+  /* Weather Bar */
+  .weather-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 18px; margin-bottom: 18px; flex-wrap: wrap;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .weather-list { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .weather-item { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+  .w-city { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .w-desc { font-size: 13.5px; font-weight: 600; }
+  .w-temp { font-size: 13.5px; font-weight: 600; }
+  .w-sub { font-size: 12px; color: var(--muted); }
+  .w-sep { width: 1px; height: 18px; background: var(--border); }
+
+  /* Cards & 2x2 Home Grid */
+  .home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    padding: 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); min-width: 0;
   }
   .card-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-  /* Timer Bar & Timer Page */
-  .timer-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 10px 18px; margin-bottom: 18px; flex-wrap: wrap;
+  /* Timer Page (Monochrome thin ring) */
+  .timer-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 48px 20px;
   }
-  .t-time { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .timer-big { text-align: center; padding: 56px 20px; }
-  .timer-big-num {
-    font-size: 72px; font-weight: 700; letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums; margin-bottom: 24px;
+  .ring-wrap { position: relative; width: 240px; height: 240px; margin-bottom: 28px; }
+  .ring-svg { width: 240px; height: 240px; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: #e5e7eb; stroke-width: 5; }
+  .ring-fg {
+    fill: none; stroke: #111827; stroke-width: 5; stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s linear;
+  }
+  .ring-text {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 46px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
   }
 
   /* Form & Buttons */
@@ -150,7 +179,7 @@
   /* Submissions */
   .chip {
     display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px;
-    font-weight: 600; cursor: pointer; user-select: none; border: 1px solid var(--border);
+    font-weight: 600; cursor: pointer; user-select: none; border: 1px solid var(--border); white-space: nowrap;
   }
   .s0 { background: #f3f4f6; color: var(--muted); }
   .s1 { background: #fef3c7; color: #b45309; border-color: #fde68a; }
@@ -177,7 +206,7 @@
   @media (max-width: 820px) {
     .sidebar { transform: translateX(-100%); width: var(--sidebar) !important; }
     .sidebar.open { transform: translateX(0); }
-    body.side-collapsed .logo, body.side-collapsed .nav-label { display: inline; }
+    body.side-collapsed .logo, body.side-collapsed .nav-label, body.side-collapsed .side-clock { display: block; }
     body.side-collapsed .nav-btn { justify-content: flex-start; }
     body.side-collapsed .side-top-row { justify-content: space-between; }
     .collapse-btn { display: none; }
@@ -186,7 +215,8 @@
     .menu-btn { display: inline-flex; }
     .home-grid, .cal-layout { grid-template-columns: 1fr; }
     .cal-cell { height: 64px; padding: 4px; }
-    .timer-big-num { font-size: 48px; }
+    .w-sep { display: none; }
+    .weather-list { flex-direction: column; align-items: flex-start; gap: 6px; }
   }
 </style>
 </head>
@@ -225,69 +255,76 @@
     </button>
   </div>
 
-  <div class="side-foot">
-    <button class="nav-btn" data-p="settings" onclick="go('settings')" title="設定">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span class="nav-label">設定</span>
-    </button>
+  <div class="side-bottom">
+    <div class="side-clock">
+      <div class="side-time" id="sideTime">--:--</div>
+      <div class="side-date" id="sideDate">--/-- (-)</div>
+    </div>
+    <div class="side-foot">
+      <button class="nav-btn" data-p="settings" onclick="go('settings')" title="設定">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="nav-label">設定</span>
+      </button>
+    </div>
   </div>
 </aside>
 
 <main class="main">
   <!-- PAGE: HOME -->
   <section id="p-home" class="page active">
-    <div class="page-head">
+    <div class="page-head" style="margin-bottom:14px;">
       <div style="display:flex; align-items:center; gap:10px;">
         <button class="btn btn-sm menu-btn" onclick="toggleSide(true)">メニュー</button>
         <h1 class="page-title">ホーム</h1>
       </div>
-      <span class="meta" id="todayLabel"></span>
     </div>
 
-    <div class="timer-bar">
-      <div style="display:flex; align-items:center; gap:12px;">
-        <span class="meta">タイマー</span>
-        <span class="t-time" id="tDisp">25:00</span>
+    <!-- Weather Bar (Oyama & Kuki side-by-side) -->
+    <div class="weather-bar">
+      <div class="weather-list" id="weatherList">
+        <span class="meta">天気を取得中...</span>
       </div>
-      <div style="display:flex; gap:6px;">
-        <button class="btn btn-sm" onclick="setT(15)">15分</button>
-        <button class="btn btn-sm" onclick="setT(25)">25分</button>
-        <button class="btn btn-sm btn-primary" id="tBtn" onclick="toggleT()">開始</button>
-        <button class="btn btn-sm" onclick="resetT()">リセット</button>
-      </div>
+      <button class="btn btn-sm" onclick="fetchWeather()">更新</button>
     </div>
 
+    <!-- 2x2 Grid -->
     <div class="home-grid">
       <div class="card">
         <div class="card-title">タスク</div>
         <div class="add-row">
-          <input class="input grow" id="taskTitle" placeholder="やることを追加...">
+          <input class="input grow" id="taskTitle" placeholder="やることを追加..." onkeydown="if(event.key==='Enter')addTask()">
           <input class="input" id="taskDue" type="date" style="width:136px;">
           <button class="btn btn-primary" onclick="addTask()">追加</button>
         </div>
         <div id="taskList"></div>
       </div>
 
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <span>今日の予定</span>
-            <button class="btn btn-sm btn-ghost" onclick="go('cal')">カレンダーへ</button>
-          </div>
-          <div id="todayEvents"></div>
+      <div class="card">
+        <div class="card-title">
+          <span>今日の予定</span>
+          <button class="btn btn-sm btn-ghost" onclick="go('cal')">カレンダーへ</button>
         </div>
+        <div id="todayEvents"></div>
+      </div>
 
-        <div class="card">
-          <div class="card-title">
-            <span>持っていくもの</span>
-            <input type="date" class="input" id="bagDate" style="width:136px; height:26px; font-size:12px;" onchange="renderBag()">
-          </div>
-          <div class="add-row">
-            <input class="input grow" id="bagText" style="height:30px;" placeholder="体操服、プリントなど">
-            <button class="btn btn-sm" onclick="addBag()">追加</button>
-          </div>
-          <div id="bagList"></div>
+      <div class="card">
+        <div class="card-title">
+          <span>提出物（未完了）</span>
+          <button class="btn btn-sm btn-ghost" onclick="go('sub')">すべて見る</button>
         </div>
+        <div id="homeSubList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>持っていくもの</span>
+          <input type="date" class="input" id="bagDate" style="width:136px; height:26px; font-size:12px;" onchange="renderBag()">
+        </div>
+        <div class="add-row">
+          <input class="input grow" id="bagText" style="height:30px;" placeholder="体操服、プリントなど" onkeydown="if(event.key==='Enter')addBag()">
+          <button class="btn btn-sm" onclick="addBag()">追加</button>
+        </div>
+        <div id="bagList"></div>
       </div>
     </div>
   </section>
@@ -316,7 +353,7 @@
         <div class="card-title"><span id="selDateTitle"></span> の予定</div>
         <div class="add-row">
           <input class="input" id="calTime" type="time" style="width:96px;">
-          <input class="input grow" id="calTitle" placeholder="予定を追加...">
+          <input class="input grow" id="calTitle" placeholder="予定を追加..." onkeydown="if(event.key==='Enter')addEvent()">
           <button class="btn btn-primary btn-sm" style="height:34px;" onclick="addEvent()">追加</button>
         </div>
         <div id="selEventList"></div>
@@ -335,7 +372,7 @@
     <div class="card">
       <div class="add-row">
         <input class="input" id="subSubj" placeholder="教科" style="width:100px;">
-        <input class="input grow" id="subTitle" placeholder="提出物名（例: 英語プリント）">
+        <input class="input grow" id="subTitle" placeholder="提出物名（例: 英語プリント）" onkeydown="if(event.key==='Enter')addSub()">
         <input class="input" id="subDue" type="date" style="width:136px;">
         <button class="btn btn-primary" onclick="addSub()">追加</button>
       </div>
@@ -351,8 +388,14 @@
         <h1 class="page-title">タイマー</h1>
       </div>
     </div>
-    <div class="card timer-big">
-      <div class="timer-big-num" id="tDispBig">25:00</div>
+    <div class="card timer-card">
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 240 240">
+          <circle class="ring-bg" cx="120" cy="120" r="108"/>
+          <circle class="ring-fg" id="ringFg" cx="120" cy="120" r="108"/>
+        </svg>
+        <div class="ring-text" id="tDisp">25:00</div>
+      </div>
       <div style="display:flex; justify-content:center; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
         <button class="btn" onclick="setT(10)">10分</button>
         <button class="btn" onclick="setT(15)">15分</button>
@@ -361,7 +404,7 @@
         <button class="btn" onclick="setT(60)">60分</button>
       </div>
       <div style="display:flex; justify-content:center; gap:8px;">
-        <button class="btn btn-primary" id="tBtnBig" onclick="toggleT()" style="min-width:110px;">開始</button>
+        <button class="btn btn-primary" id="tBtn" onclick="toggleT()" style="min-width:110px;">開始</button>
         <button class="btn" onclick="resetT()">リセット</button>
       </div>
     </div>
@@ -410,8 +453,22 @@
 </main>
 
 <script>
-const KEY = 'studyflow_v3';
+const KEY = 'studyflow_v4';
 const COLLAPSE_KEY = 'studyflow_side_collapsed';
+const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=36.314,36.062&longitude=139.8,139.667&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max&hourly=temperature_2m,weather_code,precipitation_probability,precipitation&current=temperature_2m,weather_code&timezone=Asia%2FTokyo&forecast_days=3';
+const WEATHER_MAP = {
+  0: "快晴", 1: "晴れ", 2: "一部曇り", 3: "曇り",
+  45: "霧", 48: "着氷性の霧",
+  51: "弱い霧雨", 53: "霧雨", 55: "強い霧雨",
+  56: "弱い着氷性霧雨", 57: "強い着氷性霧雨",
+  61: "小雨", 63: "雨", 65: "大雨",
+  66: "弱い着氷性の雨", 67: "強い着氷性の雨",
+  71: "小雪", 73: "雪", 75: "大雪", 77: "霧雪",
+  80: "にわか雨", 81: "強いにわか雨", 82: "激しいにわか雨",
+  85: "にわか雪", 86: "激しいにわか雪",
+  95: "雷雨", 96: "ひょうを伴う雷雨", 97: "激しい雷雨", 99: "激しいひょうを伴う雷雨"
+};
+
 const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const todayStr = () => fmt(new Date());
 
@@ -431,6 +488,46 @@ let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
 let selDate = todayStr();
 
+/* Clock in Sidebar */
+function updateClock() {
+  const now = new Date();
+  const w = ['日','月','火','水','木','金','土'];
+  document.getElementById('sideTime').textContent =
+    `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  document.getElementById('sideDate').textContent =
+    `${now.getMonth()+1}/${now.getDate()} (${w[now.getDay()]})`;
+}
+
+/* Weather */
+async function fetchWeather() {
+  const el = document.getElementById('weatherList');
+  el.innerHTML = '<span class="meta">天気を取得中...</span>';
+  try {
+    const res = await fetch(WEATHER_URL);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : [data];
+    const names = ['小山', '久喜'];
+    el.innerHTML = list.slice(0, 2).map((d, i) => {
+      const code = d.current?.weather_code ?? d.daily?.weather_code?.[0];
+      const desc = WEATHER_MAP[code] || '不明';
+      const cur = Math.round(d.current?.temperature_2m ?? 0);
+      const max = Math.round(d.daily?.temperature_2m_max?.[0] ?? 0);
+      const min = Math.round(d.daily?.temperature_2m_min?.[0] ?? 0);
+      const pop = d.daily?.precipitation_probability_max?.[0] ?? 0;
+      const sep = i === 0 ? '<div class="w-sep"></div>' : '';
+      return `<div class="weather-item">
+        <span class="w-city">${names[i]}</span>
+        <span class="w-desc">${desc}</span>
+        <span class="w-temp">${cur}°</span>
+        <span class="w-sub">(${max}°/${min}°・降水${pop}%)</span>
+      </div>${sep}`;
+    }).join('');
+  } catch {
+    el.innerHTML = '<span class="meta">天気を取得できませんでした</span>';
+  }
+}
+
 /* Nav & Sidebar Collapse */
 function toggleSide(open) {
   document.getElementById('sidebar').classList.toggle('open', open);
@@ -445,32 +542,44 @@ function go(p) {
   document.getElementById('p-' + p).classList.add('active');
   document.querySelectorAll('.nav-btn[data-p]').forEach(b => b.classList.toggle('active', b.dataset.p === p));
   toggleSide(false);
-  if (p === 'home') { renderTasks(); renderTodayEvents(); renderBag(); }
+  if (p === 'home') { renderTasks(); renderTodayEvents(); renderSubs(); renderBag(); }
   if (p === 'cal') renderCal();
   if (p === 'sub') renderSubs();
 }
 
-/* Timer (shared between Home bar & Timer tab) */
+/* Timer (Monochrome Ring) */
+const RING_CIRC = 2 * Math.PI * 108;
+const ringFg = document.getElementById('ringFg');
+ringFg.style.strokeDasharray = `${RING_CIRC}`;
 let tBase = 1500, tRem = 1500, tId = null;
-const drawT = () => {
-  const txt = `${String(Math.floor(tRem/60)).padStart(2,'0')}:${String(tRem%60).padStart(2,'0')}`;
-  document.getElementById('tDisp').textContent = txt;
-  document.getElementById('tDispBig').textContent = txt;
-};
-const setBtnText = txt => {
-  document.getElementById('tBtn').textContent = txt;
-  document.getElementById('tBtnBig').textContent = txt;
-};
-function setT(m) { clearInterval(tId); tId = null; tBase = m * 60; tRem = tBase; setBtnText('開始'); drawT(); }
+
+function drawT() {
+  document.getElementById('tDisp').textContent =
+    `${String(Math.floor(tRem/60)).padStart(2,'0')}:${String(tRem%60).padStart(2,'0')}`;
+  const progress = tBase > 0 ? tRem / tBase : 0;
+  ringFg.style.strokeDashoffset = `${RING_CIRC * (1 - progress)}`;
+}
+function setT(m) {
+  clearInterval(tId); tId = null;
+  tBase = m * 60; tRem = tBase;
+  document.getElementById('tBtn').textContent = '開始';
+  drawT();
+}
 function toggleT() {
-  if (tId) { clearInterval(tId); tId = null; setBtnText('再開'); return; }
-  setBtnText('停止');
+  const btn = document.getElementById('tBtn');
+  if (tId) { clearInterval(tId); tId = null; btn.textContent = '再開'; return; }
+  btn.textContent = '停止';
   tId = setInterval(() => {
     if (tRem > 0) { tRem--; drawT(); }
-    else { clearInterval(tId); tId = null; setBtnText('開始'); alert('時間になりました'); }
+    else { clearInterval(tId); tId = null; btn.textContent = '開始'; alert('時間になりました'); }
   }, 1000);
 }
-function resetT() { clearInterval(tId); tId = null; tRem = tBase; setBtnText('開始'); drawT(); }
+function resetT() {
+  clearInterval(tId); tId = null;
+  tRem = tBase;
+  document.getElementById('tBtn').textContent = '開始';
+  drawT();
+}
 
 /* Tasks */
 function addTask() {
@@ -586,7 +695,8 @@ function addSub() {
 }
 function renderSubs() {
   const lbl = ['未着手', '進行中', '提出済'];
-  document.getElementById('subList').innerHTML = db.subs.map(s => `
+  const sorted = [...db.subs].sort((a, b) => a.st - b.st || (a.due || '9999').localeCompare(b.due || '9999'));
+  document.getElementById('subList').innerHTML = sorted.map(s => `
     <div class="item-row">
       <div class="item-left">
         <span class="chip s${s.st}" onclick="sCycle(${s.id})">${lbl[s.st]}</span>
@@ -599,6 +709,18 @@ function renderSubs() {
       </div>
     </div>
   `).join('') || '<div class="meta">提出物はありません</div>';
+
+  const pending = sorted.filter(s => s.st < 2).slice(0, 5);
+  document.getElementById('homeSubList').innerHTML = pending.map(s => `
+    <div class="item-row">
+      <div class="item-left">
+        <span class="chip s${s.st}" onclick="sCycle(${s.id})">${lbl[s.st]}</span>
+        <span class="meta">${s.subj}</span>
+        <span>${s.title}</span>
+      </div>
+      <span class="meta">${s.due ? s.due.slice(5) : ''}</span>
+    </div>
+  `).join('') || '<div class="meta">未完了の提出物はありません</div>';
 }
 function sCycle(id) { const s = db.subs.find(x => x.id === id); if (s) s.st = (s.st + 1) % 3; save(); renderSubs(); }
 function sDel(id) { db.subs = db.subs.filter(x => x.id !== id); save(); renderSubs(); }
@@ -626,14 +748,14 @@ function importJson(e) {
 
 /* Init */
 if (localStorage.getItem(COLLAPSE_KEY) === '1') document.body.classList.add('side-collapsed');
-const now = new Date();
-const w = ['日','月','火','水','木','金','土'];
-document.getElementById('todayLabel').textContent = `${now.getMonth()+1}月${now.getDate()}日（${w[now.getDay()]}）`;
 document.getElementById('taskDue').value = todayStr();
 document.getElementById('subDue').value = todayStr();
 document.getElementById('bagDate').value = todayStr();
 document.getElementById('memoInput').value = db.memo || '';
 
+updateClock();
+setInterval(updateClock, 1000 * 15);
+fetchWeather();
 renderTasks(); renderTodayEvents(); renderBag(); renderCal(); renderSubs(); drawT();
 </script>
 </body>
