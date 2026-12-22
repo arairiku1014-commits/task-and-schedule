@@ -118,7 +118,7 @@
   [data-fs="lg"] { --fs: 15.5px; }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  html, body { min-height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", "Yu Gothic UI", sans-serif;
     background: var(--bg); color: var(--text); font-size: var(--fs); line-height: 1.5;
@@ -196,7 +196,7 @@
   .page.active { display: flex; }
   .page-head {
     display: flex; justify-content: space-between; align-items: center;
-    height: 30px; margin-bottom: 16px; gap: 12px; flex-wrap: nowrap;
+    min-height: 30px; margin-bottom: 16px; gap: 12px; flex-wrap: nowrap; flex-shrink: 0;
   }
   .page-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .page-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
@@ -205,7 +205,7 @@
   /* Weather Bar */
   .weather-wrap {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    margin-bottom: 14px; box-shadow: var(--shadow); overflow: hidden;
+    margin-bottom: 14px; box-shadow: var(--shadow); overflow: hidden; flex-shrink: 0;
   }
   .weather-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -229,11 +229,23 @@
 
   .weather-detail {
     display: none; border-top: 1px solid var(--border);
-    padding: 12px 16px; background: var(--card-sub);
+    padding: 14px 16px; background: var(--card-sub);
   }
-  .weather-wrap.open .weather-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .wd-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .weather-wrap.open .weather-detail {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0;
+  }
+  .wd-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .wd-col:first-child { padding-right: 20px; }
+  .wd-col + .wd-col { border-left: 1px solid var(--border); padding-left: 20px; }
+  .wd-sec-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    font-size: 12px; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap;
+    font-variant-numeric: tabular-nums;
+  }
   .wd-city { font-weight: 600; color: var(--heading); }
+  .wd-sum { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11.5px; }
+  .wd-sum-temp { color: var(--text); font-weight: 600; }
+  .wd-sum-pop.high { color: var(--c1); font-weight: 600; }
   .wd-hours { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; text-align: center; font-variant-numeric: tabular-nums; }
   .wd-hr {
     padding: 6px 2px; border-radius: 7px; background: var(--card); border: 1px solid var(--border);
@@ -243,11 +255,19 @@
   .wd-hr-t { font-weight: 600; font-size: 12px; color: var(--text); }
   .wd-hr-p { color: var(--muted); font-size: 10.5px; }
   .wd-hr-p.high { color: var(--c1); font-weight: 600; }
+  .wd-after {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-top: 8px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; flex-wrap: wrap;
+  }
+  .wd-after-left { display: inline-flex; align-items: center; gap: 6px; }
+  .wd-after-left svg { width: 13px; height: 13px; stroke: var(--muted); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .wd-after-right { display: inline-flex; align-items: center; gap: 8px; }
 
   /* GTA6-Inspired Status Strip */
   .status-strip {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px; margin-bottom: 14px;
+    gap: 14px; margin-bottom: 14px; flex-shrink: 0;
   }
   .stat-card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
@@ -409,7 +429,7 @@
   .s1 { background: var(--c1-soft); color: var(--c1); border-color: transparent; }
   .s2 { background: var(--card-sub); color: var(--faint); border-color: transparent; text-decoration: line-through; }
 
-  /* Calendar (no double borders) */
+  /* Calendar (no double borders, no clipped selection frame) */
   .cal-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
   .cal-card { padding: 0; overflow: hidden; }
   .cal-head {
@@ -429,7 +449,12 @@
   .cal-cell:hover { background: var(--hover); }
   .cal-cell.dim { background: var(--card-sub); }
   .cal-cell.dim .cal-num { color: var(--faint); }
-  .cal-cell.selected { background: var(--c1-soft); box-shadow: inset 0 0 0 1px var(--c1); }
+  .cal-cell.selected { background: var(--c1-soft); }
+  .cal-cell.selected:hover { background: var(--c1-soft); }
+  .cal-cell.selected .cal-num:not(.today) {
+    box-shadow: inset 0 0 0 1.5px var(--c1);
+    color: var(--text);
+  }
   .cal-num-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
   .cal-num {
     font-size: 12px; font-weight: 600; width: 22px; height: 22px;
@@ -440,14 +465,21 @@
   [data-theme="light"] .cal-num.today,
   [data-theme="paper"] .cal-num.today { color: #ffffff; }
   .cal-due-dots { display: inline-flex; gap: 3px; align-items: center; }
-  .due-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--c2); }
-  .due-dot.task { background: var(--muted); }
+  .due-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--c2); flex-shrink: 0; display: inline-block;
+  }
+  .due-dot.task {
+    background: transparent;
+    border: 1.5px solid var(--muted);
+  }
   .cal-dot-item {
     font-size: 11px; background: var(--hover); border-left: 2px solid var(--c1);
-    padding: 1px 4px; border-radius: 3px; margin-top: 2px;
+    padding: 1px 5px; border-radius: 0 3px 3px 0; margin-top: 2px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
     color: var(--text);
   }
+  .cal-cell.selected .cal-dot-item { background: var(--card); }
   .cal-more { font-size: 10px; color: var(--muted); margin-top: 2px; }
   .cal-due-box { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
 
@@ -556,6 +588,8 @@
     .menu-btn { display: inline-flex; }
     .status-strip { grid-template-columns: 1fr; gap: 10px; }
     .home-grid, .cal-layout, .weather-wrap.open .weather-detail { grid-template-columns: 1fr; }
+    .wd-col:first-child { padding-right: 0; }
+    .wd-col + .wd-col { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 14px; }
     .home-grid .card { min-height: 150px; max-height: none; }
     .cal-cell { height: 68px; padding: 4px; }
     .w-sep { display: none; }
@@ -641,7 +675,7 @@
 
     <!-- Weather Bar -->
     <div class="weather-wrap" id="weatherWrap">
-      <div class="weather-bar" onclick="toggleWeatherDetail()" role="button" tabindex="0" aria-expanded="false" id="weatherBar">
+      <div class="weather-bar" onclick="toggleWeatherDetail()" onkeydown="onWeatherBarKey(event)" role="button" tabindex="0" aria-expanded="false" id="weatherBar">
         <div class="weather-list" id="weatherList">
           <span class="meta">天気を取得中...</span>
         </div>
@@ -1182,13 +1216,25 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) updateClock();
 });
 
-/* Weather SVG Icons */
+/* Weather SVG Icons & Helpers */
 function weatherIcon(code) {
   if (code === 0 || code === 1) return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   if (code === 2 || code === 3 || code === 45 || code === 48) return '<svg viewBox="0 0 24 24"><path d="M17.5 19H7a4.5 4.5 0 0 1-.4-9A5.5 5.5 0 0 1 17 8.5a4 4 0 0 1 .5 10.5z"/></svg>';
-  if (code >= 71 && code <= 77 || code === 85 || code === 86) return '<svg viewBox="0 0 24 24"><path d="M17.5 15H7a4 4 0 0 1-.3-8A5 5 0 0 1 16.5 6a3.5 3.5 0 0 1 1 9z"/><path d="M9 18v.5M12 20v.5M15 18v.5"/></svg>';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '<svg viewBox="0 0 24 24"><path d="M17.5 15H7a4 4 0 0 1-.3-8A5 5 0 0 1 16.5 6a3.5 3.5 0 0 1 1 9z"/><path d="M9 18v.5M12 20v.5M15 18v.5"/></svg>';
   if (code >= 95) return '<svg viewBox="0 0 24 24"><path d="M17.5 15H7a4 4 0 0 1-.3-8A5 5 0 0 1 16.5 6a3.5 3.5 0 0 1 1 9z"/><polyline points="13 15 10.5 19 13 19 11 22"/></svg>';
   return '<svg viewBox="0 0 24 24"><path d="M17.5 15H7a4 4 0 0 1-.3-8A5 5 0 0 1 16.5 6a3.5 3.5 0 0 1 1 9z"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/></svg>';
+}
+const fmtTemp = v => v != null && !Number.isNaN(Number(v)) ? `${Math.round(Number(v))}°` : '--';
+const fmtPop = v => v != null && !Number.isNaN(Number(v)) ? `${Math.round(Number(v))}%` : '--';
+
+function renderWeatherTile(label, code, temp, pop) {
+  const pNum = pop != null && !Number.isNaN(Number(pop)) ? Math.round(Number(pop)) : null;
+  return `<div class="wd-hr">
+    <span class="meta" style="font-size:10.5px;">${label}</span>
+    ${weatherIcon(code ?? 0)}
+    <span class="wd-hr-t">${fmtTemp(temp)}</span>
+    <span class="wd-hr-p ${pNum != null && pNum >= 50 ? 'high' : ''}" title="降水確率">${fmtPop(pop)}</span>
+  </div>`;
 }
 
 function renderWeatherData(raw) {
@@ -1197,18 +1243,19 @@ function renderWeatherData(raw) {
   document.getElementById('weatherList').innerHTML = list.slice(0, 2).map((d, i) => {
     const code = d.current?.weather_code ?? d.daily?.weather_code?.[0] ?? 0;
     const desc = WEATHER_MAP[code] || '不明';
-    const cur = Math.round(d.current?.temperature_2m ?? 0);
-    const max = Math.round(d.daily?.temperature_2m_max?.[0] ?? 0);
-    const min = Math.round(d.daily?.temperature_2m_min?.[0] ?? 0);
-    const pop = d.daily?.precipitation_probability_max?.[0] ?? 0;
+    const cur = d.current?.temperature_2m;
+    const max = d.daily?.temperature_2m_max?.[0];
+    const min = d.daily?.temperature_2m_min?.[0];
+    const pop = d.daily?.precipitation_probability_max?.[0];
+    const popNum = pop != null && !Number.isNaN(Number(pop)) ? Math.round(Number(pop)) : null;
     const sep = i === 0 ? '<div class="w-sep"></div>' : '';
     return `<div class="weather-item">
       <span class="w-city">${names[i]}</span>
       ${weatherIcon(code)}
-      <span class="w-desc">${desc}</span>
-      <span class="w-temp">${cur}°</span>
-      <span class="w-hl">${max}°/${min}°</span>
-      <span class="w-pop ${pop >= 50 ? 'high' : ''}">降水 ${pop}%</span>
+      <span class="w-desc">${esc(desc)}</span>
+      <span class="w-temp">${fmtTemp(cur)}</span>
+      <span class="w-hl" title="今日の最高 / 最低気温">${fmtTemp(max)}/${fmtTemp(min)}</span>
+      <span class="w-pop ${popNum != null && popNum >= 50 ? 'high' : ''}" title="今日の最大降水確率">降水 ${fmtPop(pop)}</span>
     </div>${sep}`;
   }).join('');
 
@@ -1217,28 +1264,76 @@ function renderWeatherData(raw) {
     const curPrefix = (d.current?.time || '').slice(0, 13);
     let idx = hTimes.findIndex(t => t.slice(0, 13) >= curPrefix);
     if (idx < 0) idx = 0;
-    const hoursHtml = hTimes.slice(idx, idx + 6).map((t, k) => {
-      const p = d.hourly?.precipitation_probability?.[idx + k] ?? 0;
-      const temp = Math.round(d.hourly?.temperature_2m?.[idx + k] ?? 0);
-      const hc = d.hourly?.weather_code?.[idx + k] ?? 0;
-      return `<div class="wd-hr">
-        <span class="meta" style="font-size:10.5px;">${t.slice(11,13)}時</span>
-        ${weatherIcon(hc)}
-        <span class="wd-hr-t">${temp}°</span>
-        <span class="wd-hr-p ${p >= 50 ? 'high' : ''}">${p}%</span>
-      </div>`;
-    }).join('');
+
+    const hoursHtml = hTimes.slice(idx, idx + 6).map((t, k) =>
+      renderWeatherTile(
+        `${Number(t.slice(11, 13))}時`,
+        d.hourly?.weather_code?.[idx + k],
+        d.hourly?.temperature_2m?.[idx + k],
+        d.hourly?.precipitation_probability?.[idx + k]
+      )
+    ).join('');
+
+    const tmrDate = d.daily?.time?.[1] || offsetDate(todayStr(), 1);
     const tmrCode = d.daily?.weather_code?.[1];
-    const tmrDesc = tmrCode != null ? (WEATHER_MAP[tmrCode] || '') : '';
-    const tmrMax = Math.round(d.daily?.temperature_2m_max?.[1] ?? 0);
-    const tmrMin = Math.round(d.daily?.temperature_2m_min?.[1] ?? 0);
-    const tmrPop = d.daily?.precipitation_probability_max?.[1] ?? 0;
-    return `<div>
-      <div class="wd-head">
-        <span class="wd-city">${names[i]}・これから6時間</span>
-        <span>明日: ${tmrDesc} ${tmrMax}°/${tmrMin}° (${tmrPop}%)</span>
+    const tmrDesc = tmrCode != null ? (WEATHER_MAP[tmrCode] || '不明') : '不明';
+    const tmrMax = d.daily?.temperature_2m_max?.[1];
+    const tmrMin = d.daily?.temperature_2m_min?.[1];
+    const tmrPop = d.daily?.precipitation_probability_max?.[1];
+    const tmrPopNum = tmrPop != null && !Number.isNaN(Number(tmrPop)) ? Math.round(Number(tmrPop)) : null;
+
+    const tmrHtml = ['06', '09', '12', '15', '18', '21'].map(hh => {
+      const ti = hTimes.indexOf(`${tmrDate}T${hh}:00`);
+      if (ti < 0) return '';
+      return renderWeatherTile(
+        `${Number(hh)}時`,
+        d.hourly?.weather_code?.[ti],
+        d.hourly?.temperature_2m?.[ti],
+        d.hourly?.precipitation_probability?.[ti]
+      );
+    }).join('');
+
+    const d2Date = d.daily?.time?.[2];
+    const d2Code = d.daily?.weather_code?.[2];
+    const d2Html = d2Date && d2Code != null ? (() => {
+      const d2Desc = WEATHER_MAP[d2Code] || '不明';
+      const d2Max = d.daily?.temperature_2m_max?.[2];
+      const d2Min = d.daily?.temperature_2m_min?.[2];
+      const d2Pop = d.daily?.precipitation_probability_max?.[2];
+      const d2PopNum = d2Pop != null && !Number.isNaN(Number(d2Pop)) ? Math.round(Number(d2Pop)) : null;
+      return `<div class="wd-after">
+        <span class="wd-after-left">
+          <span>明後日 ${shortDate(d2Date)} (${weekdayOf(d2Date)})</span>
+          ${weatherIcon(d2Code)}
+          <span>${esc(d2Desc)}</span>
+        </span>
+        <span class="wd-after-right">
+          <span class="wd-sum-temp">${fmtTemp(d2Max)}/${fmtTemp(d2Min)}</span>
+          <span class="wd-sum-pop ${d2PopNum != null && d2PopNum >= 50 ? 'high' : ''}">降水 ${fmtPop(d2Pop)}</span>
+        </span>
+      </div>`;
+    })() : '';
+
+    return `<div class="wd-col">
+      <div>
+        <div class="wd-sec-head">
+          <span class="wd-city">${names[i]}・これから6時間</span>
+          <span class="wd-sum">降水確率</span>
+        </div>
+        <div class="wd-hours">${hoursHtml}</div>
       </div>
-      <div class="wd-hours">${hoursHtml}</div>
+      ${tmrCode != null || tmrHtml ? `<div>
+        <div class="wd-sec-head">
+          <span class="wd-city">明日 ${shortDate(tmrDate)} (${weekdayOf(tmrDate)})</span>
+          <span class="wd-sum">
+            <span>${esc(tmrDesc)}</span>
+            <span class="wd-sum-temp">${fmtTemp(tmrMax)}/${fmtTemp(tmrMin)}</span>
+            <span class="wd-sum-pop ${tmrPopNum != null && tmrPopNum >= 50 ? 'high' : ''}">降水 ${fmtPop(tmrPop)}</span>
+          </span>
+        </div>
+        ${tmrHtml ? `<div class="wd-hours">${tmrHtml}</div>` : ''}
+      </div>` : ''}
+      ${d2Html}
     </div>`;
   }).join('');
 }
@@ -1247,6 +1342,13 @@ function toggleWeatherDetail() {
   const wrap = document.getElementById('weatherWrap');
   const open = wrap.classList.toggle('open');
   document.getElementById('weatherBar').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function onWeatherBarKey(e) {
+  if (e.target.closest('button')) return;
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    toggleWeatherDetail();
+  }
 }
 
 async function fetchWeather() {
@@ -1678,12 +1780,14 @@ function focusCalInput(ds) {
 function renderCal() {
   document.getElementById('calMonthTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
   const first = new Date(calYear, calMonth, 1);
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const totalCells = Math.ceil((first.getDay() + daysInMonth) / 7) * 7;
   const start = new Date(first); start.setDate(1 - first.getDay());
   const today = todayStr();
   const showDue = db.settings.showDueOnCal;
 
   let html = '';
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < totalCells; i++) {
     const c = new Date(start); c.setDate(start.getDate() + i);
     const ds = fmt(c);
     const evs = db.events.filter(e => e.date === ds).sort((a,b) => (a.time||'').localeCompare(b.time||''));
@@ -1721,8 +1825,8 @@ function renderCal() {
   if (dueSubs.length || dueTasks.length) {
     dueBox.style.display = 'block';
     dueBox.innerHTML = `<div class="meta" style="margin-bottom:6px;">この日の期限</div>` +
-      dueSubs.map(s => `<div class="item-row" style="padding:5px 0;"><div class="item-left"><span class="due-dot"></span><span class="meta">${esc(s.subj)}</span><span>${esc(s.title)}</span></div></div>`).join('') +
-      dueTasks.map(t => `<div class="item-row" style="padding:5px 0;"><div class="item-left"><span class="due-dot task"></span><span>${esc(t.title)}</span></div></div>`).join('');
+      dueSubs.map(s => `<div class="item-row" style="padding:5px 0;"><div class="item-left"><span class="due-dot" title="提出物"></span><span class="meta">${esc(s.subj)}</span><span class="item-text" style="cursor:default;">${esc(s.title)}</span></div></div>`).join('') +
+      dueTasks.map(t => `<div class="item-row" style="padding:5px 0;"><div class="item-left"><span class="due-dot task" title="タスク"></span><span class="item-text" style="cursor:default;">${esc(t.title)}</span></div></div>`).join('');
   } else {
     dueBox.style.display = 'none';
   }
