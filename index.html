@@ -27,7 +27,7 @@
     --primary-hover: #d8dce0;
     --shadow: 0 1px 2px rgba(0,0,0,0.28);
 
-    /* Palette: duo (GTA6-inspired muted mint & dusty rose) */
+    /* Palette: duo (muted mint & dusty rose) */
     --c1: #88cbbd;
     --c1-soft: rgba(136, 203, 189, 0.14);
     --c2: #cf96aa;
@@ -117,7 +117,18 @@
 
   [data-fs="lg"] { --fs: 15.5px; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * {
+    box-sizing: border-box; margin: 0; padding: 0;
+    scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border); border-radius: 99px;
+    border: 2px solid transparent; background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--faint); background-clip: content-box; }
+
   html, body { min-height: 100%; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Hiragino Sans", "Yu Gothic UI", sans-serif;
@@ -165,11 +176,6 @@
     margin-left: auto; font-size: 11px; font-weight: 600; color: var(--c1);
     font-variant-numeric: tabular-nums;
   }
-  .nav-dot {
-    width: 6px; height: 6px; border-radius: 50%; background: var(--c2);
-    margin-left: auto; flex-shrink: 0; display: none;
-  }
-  .nav-dot.show { display: inline-block; }
 
   .side-bottom { display: flex; flex-direction: column; gap: 6px; }
   .side-clock { padding: 6px 10px 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -184,7 +190,6 @@
   body.side-collapsed .side-clock { display: none; }
   body.side-collapsed .side-top-row { justify-content: center; padding: 0; }
   body.side-collapsed .nav-btn { justify-content: center; padding: 10px; }
-  body.side-collapsed .nav-dot { position: absolute; top: 8px; right: 9px; margin-left: 0; }
   body.side-collapsed .main { margin-left: var(--sidebar-mini); }
 
   /* Main */
@@ -223,7 +228,9 @@
   .w-pop { font-size: 12px; color: var(--muted); padding: 1px 6px; border-radius: 99px; background: var(--card-sub); }
   .w-pop.high { color: var(--c1); background: var(--c1-soft); font-weight: 600; }
   .w-sep { width: 1px; height: 16px; background: var(--border); }
-  .w-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .w-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .w-updated { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .w-updated.stale { color: var(--c2); font-weight: 600; }
   .w-caret { width: 14px; height: 14px; stroke: var(--muted); fill: none; stroke-width: 1.8; transition: transform 0.2s; }
   .weather-wrap.open .w-caret { transform: rotate(180deg); }
 
@@ -253,8 +260,10 @@
   }
   .wd-hr svg { width: 13px; height: 13px; stroke: var(--muted); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .wd-hr-t { font-weight: 600; font-size: 12px; color: var(--text); }
-  .wd-hr-p { color: var(--muted); font-size: 10.5px; }
+  .wd-hr-p { color: var(--muted); font-size: 10.5px; line-height: 1.25; }
   .wd-hr-p.high { color: var(--c1); font-weight: 600; }
+  .wd-hr-mm { color: var(--faint); font-size: 10px; line-height: 1.2; }
+  .wd-hr-mm.has { color: var(--c1); font-weight: 600; }
   .wd-after {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     padding-top: 8px; border-top: 1px solid var(--border);
@@ -264,7 +273,7 @@
   .wd-after-left svg { width: 13px; height: 13px; stroke: var(--muted); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
   .wd-after-right { display: inline-flex; align-items: center; gap: 8px; }
 
-  /* GTA6-Inspired Status Strip */
+  /* Status Strip */
   .status-strip {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px; margin-bottom: 14px; flex-shrink: 0;
@@ -309,7 +318,7 @@
   }
   .home-grid .card {
     display: flex; flex-direction: column;
-    min-height: 210px; max-height: 360px;
+    min-height: 220px; max-height: 360px;
   }
   .card-scroll { overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px; }
   .card-title {
@@ -367,7 +376,7 @@
   .seg-group .btn:hover { background: var(--hover); }
   .seg-group .btn.active { background: var(--c1-soft); color: var(--c1); font-weight: 600; }
 
-  .add-area { padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+  .add-area { padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
   .add-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
   .quick-row { display: flex; gap: 6px; align-items: center; margin-top: 7px; flex-wrap: wrap; }
   .grow { flex: 1; min-width: 120px; }
@@ -392,14 +401,41 @@
   }
   .item-text:hover { background: var(--hover); }
   .done-text { text-decoration: line-through; color: var(--muted); }
+  .inline-edit-host { display: inline-flex; align-items: center; flex-shrink: 0; }
   .inline-edit {
     height: 26px; padding: 0 6px; border: 1px solid var(--c1); border-radius: 5px;
     background: var(--bg); color: var(--text); width: 100%; font-size: 13.5px;
   }
+  .inline-date { width: 128px; font-size: 12px; }
+  .inline-time { width: 86px; font-size: 12px; }
+  .inline-subj { width: 78px; font-size: 12px; }
+
   .item-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
   .meta { font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .meta-edit {
+    cursor: pointer; border-radius: 4px; padding: 1px 4px; margin: -1px -2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .meta-edit:hover { background: var(--hover); color: var(--text); }
+  .meta-empty { opacity: 0.4; font-size: 11px; }
+  @media (hover: hover) {
+    .meta-empty { opacity: 0; transition: opacity 0.15s; }
+    .item-row:hover .meta-empty,
+    .item-row:focus-within .meta-empty { opacity: 0.55; }
+  }
   .meta.due-soon { color: var(--c2); font-weight: 600; }
   .meta.due-over { color: var(--c2); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* Monochrome high-contrast due badges */
+  [data-palette="mono"] .meta.due-soon {
+    color: var(--text); background: var(--c1-soft); border: 1px solid var(--faint);
+    padding: 0 6px; border-radius: 99px; font-size: 11px; font-weight: 600;
+  }
+  [data-palette="mono"] .meta.due-over {
+    color: var(--primary-fg); background: var(--primary-bg);
+    padding: 0 6px; border-radius: 99px; font-size: 11px; font-weight: 700; text-decoration: none;
+  }
+
   .empty { font-size: 12.5px; color: var(--faint); padding: 12px 0; }
 
   .row-actions { display: flex; align-items: center; gap: 1px; }
@@ -415,7 +451,9 @@
     background: var(--card-sub); border: 1px solid var(--border);
     border-radius: 5px; padding: 1px 5px; text-align: center;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
+    cursor: pointer; transition: border-color 0.15s, color 0.15s;
   }
+  .sub-subj:hover { border-color: var(--faint); color: var(--text); }
 
   /* Status chips (strictly palette-harmonized) */
   .chip {
@@ -486,7 +524,7 @@
   /* Timer Page */
   .timer-card {
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 36px 20px; gap: 22px;
+    padding: 36px 20px; gap: 20px;
   }
   .ring-wrap { position: relative; width: 240px; height: 240px; }
   .ring-svg { width: 240px; height: 240px; display: block; }
@@ -499,14 +537,28 @@
   .timer-presets { display: flex; justify-content: center; align-items: center; gap: 7px; flex-wrap: wrap; }
   .timer-custom { display: inline-flex; align-items: center; gap: 5px; }
   .timer-custom input { width: 58px; height: 32px; text-align: center; }
-  .timer-controls { display: flex; justify-content: center; gap: 10px; }
+  .timer-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
   .timer-controls .btn { min-width: 112px; height: 38px; }
+  .timer-sub-controls { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; min-height: 28px; }
+  .noise-vol-wrap {
+    display: none; align-items: center; gap: 6px; padding: 0 8px; height: 26px;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--card-sub);
+  }
+  .noise-vol-wrap.show { display: inline-flex; }
+  .noise-vol-wrap input[type="range"] {
+    width: 72px; accent-color: var(--c1); cursor: pointer;
+  }
+  .noise-vol-lbl { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; }
   .timer-foot {
     width: 100%; max-width: 380px; padding: 14px 16px; border-radius: var(--radius);
     background: var(--card-sub); border: 1px solid var(--border);
   }
   .timer-foot-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-  .timer-foot-opts { display: flex; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .timer-manual {
+    display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .timer-manual input { width: 60px; height: 26px; font-size: 12px; text-align: right; }
 
   /* Memo Page */
   .memo-shell {
@@ -522,11 +574,18 @@
     display: inline-flex; align-items: center; gap: 6px;
     padding: 5px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 500;
     color: var(--muted); background: transparent; border: 1px solid transparent;
-    cursor: pointer; white-space: nowrap;
+    cursor: pointer; white-space: nowrap; user-select: none;
   }
   .memo-tab:hover { background: var(--hover); color: var(--text); }
   .memo-tab.active { background: var(--card); color: var(--text); border-color: var(--border); font-weight: 600; }
-  .memo-tab-del { font-size: 11px; color: var(--faint); border: none; background: transparent; cursor: pointer; padding: 0 2px; }
+  .memo-tab-input {
+    width: 96px; height: 20px; padding: 0 4px; border: 1px solid var(--c1);
+    border-radius: 4px; background: var(--bg); color: var(--text); font-size: 12.5px;
+  }
+  .memo-tab-del {
+    font-size: 11px; color: var(--faint); border: none; background: transparent;
+    cursor: pointer; padding: 0 2px; line-height: 1;
+  }
   .memo-tab-del:hover { color: var(--c2); }
   textarea.memo-box {
     flex: 1; width: 100%; min-height: 360px; padding: 18px 20px; border: none;
@@ -554,6 +613,15 @@
   .setting-row:last-child { border-bottom: none; padding-bottom: 2px; }
   .setting-title { font-weight: 600; font-size: 13.5px; }
   .setting-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .setting-desc.warn { color: var(--c2); font-weight: 500; }
+
+  .shortcut-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; }
+  .shortcut-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  kbd {
+    display: inline-block; padding: 1px 6px; font-family: inherit; font-size: 11px; font-weight: 600;
+    color: var(--heading); background: var(--card-sub); border: 1px solid var(--border);
+    border-radius: 5px; white-space: nowrap; flex-shrink: 0;
+  }
 
   /* Undo Toast */
   .toast {
@@ -568,6 +636,13 @@
   .toast button {
     border: none; background: var(--c1-soft); color: var(--c1); font-weight: 600;
     font-size: 12px; padding: 3px 10px; border-radius: 99px; cursor: pointer;
+  }
+
+  /* Responsive: Weather detail stacks earlier to keep 6-tile strips readable */
+  @media (max-width: 1120px) {
+    .weather-wrap.open .weather-detail { grid-template-columns: 1fr; }
+    .wd-col:first-child { padding-right: 0; }
+    .wd-col + .wd-col { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 14px; }
   }
 
   /* Mobile */
@@ -587,14 +662,16 @@
     .main { margin-left: 0 !important; padding: 14px 14px 24px; }
     .menu-btn { display: inline-flex; }
     .status-strip { grid-template-columns: 1fr; gap: 10px; }
-    .home-grid, .cal-layout, .weather-wrap.open .weather-detail { grid-template-columns: 1fr; }
-    .wd-col:first-child { padding-right: 0; }
-    .wd-col + .wd-col { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 14px; }
+    .home-grid, .cal-layout, .shortcut-list { grid-template-columns: 1fr; }
     .home-grid .card { min-height: 150px; max-height: none; }
     .cal-cell { height: 68px; padding: 4px; }
     .w-sep { display: none; }
     .weather-list { flex-direction: column; align-items: flex-start; gap: 6px; }
-    input, select, textarea, .input, .inline-edit { font-size: 16px; }
+    .w-actions { flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
+    .w-actions-row { display: flex; align-items: center; gap: 6px; }
+    input, select, textarea, .input, .inline-edit, .memo-tab-input { font-size: 16px; }
+    .inline-date { width: 144px; }
+    .inline-time { width: 102px; }
     .wd-hours { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .page-greet { display: none; }
   }
@@ -656,7 +733,6 @@
       <button class="nav-btn" data-p="settings" onclick="go('settings')" title="設定">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
         <span class="nav-label">設定</span>
-        <span class="nav-dot" id="backupDot" title="バックアップから14日以上経過しています"></span>
       </button>
     </div>
   </div>
@@ -680,14 +756,17 @@
           <span class="meta">天気を取得中...</span>
         </div>
         <div class="w-actions">
-          <button class="btn btn-sm" onclick="event.stopPropagation(); fetchWeather()">更新</button>
-          <svg class="w-caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          <span class="w-updated" id="weatherUpdated"></span>
+          <div class="w-actions-row" style="display:flex; align-items:center; gap:6px;">
+            <button class="btn btn-sm" onclick="event.stopPropagation(); fetchWeather()">更新</button>
+            <svg class="w-caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
         </div>
       </div>
       <div class="weather-detail" id="weatherDetail"></div>
     </div>
 
-    <!-- GTA6-inspired Status Strip -->
+    <!-- Status Strip -->
     <div class="status-strip" id="statusStrip"></div>
 
     <!-- 2x2 Grid -->
@@ -719,6 +798,13 @@
           <span class="card-title-right">
             <button class="btn-link" onclick="go('cal')">カレンダーへ</button>
           </span>
+        </div>
+        <div class="add-area">
+          <div class="add-row">
+            <input class="input" id="homeEvTime" type="time" style="width:94px;" aria-label="時間">
+            <input class="input grow" id="homeEvTitle" placeholder="今日の予定を追加" onkeydown="onEnter(event, addHomeEvent)">
+            <button class="btn btn-primary" onclick="addHomeEvent()">追加</button>
+          </div>
         </div>
         <div class="card-scroll" id="todayEvents"></div>
       </div>
@@ -859,10 +945,15 @@
         <button class="btn" onclick="resetT()">リセット</button>
       </div>
 
-      <div style="display:flex; gap:6px;">
+      <div class="timer-sub-controls">
         <button class="btn btn-sm" onclick="addMin(1)">+1分</button>
         <button class="btn btn-sm" onclick="addMin(5)">+5分</button>
+        <button class="btn btn-sm btn-active" id="logMidBtn" onclick="logMidT()" style="display:none;"></button>
         <button class="btn btn-sm" id="noiseBtn" onclick="toggleNoise()">雨音 オフ</button>
+        <span class="noise-vol-wrap" id="rainVolWrap">
+          <input type="range" id="rainVol" min="0" max="100" step="5" value="45" oninput="setRainVol(this.value)" onchange="saveRainVol()" aria-label="雨音の音量">
+          <span class="noise-vol-lbl" id="rainVolLbl">45%</span>
+        </span>
       </div>
 
       <div class="timer-foot">
@@ -872,6 +963,11 @@
         </div>
         <div class="stat-bar-track">
           <div class="stat-bar-fill" id="timerStudyBar" style="width:0%;"></div>
+        </div>
+        <div class="timer-manual">
+          <span class="meta">手動で記録</span>
+          <input class="input" type="number" id="manualMin" min="1" max="600" placeholder="分" onkeydown="onEnter(event, addManualStudy)" aria-label="手動で記録する分数">
+          <button class="btn btn-sm" onclick="addManualStudy()">追加</button>
         </div>
       </div>
     </div>
@@ -887,7 +983,7 @@
       <span class="meta" id="memoSaved">0文字・自動保存</span>
     </div>
     <div class="memo-shell">
-      <div class="memo-tabs" id="memoTabs"></div>
+      <div class="memo-tabs" id="memoTabs" role="tablist"></div>
       <textarea class="memo-box" id="memoInput" placeholder="自由にメモを書けます" oninput="saveMemo()" onkeydown="onMemoKey(event)"></textarea>
       <div class="memo-links" id="memoLinks"></div>
     </div>
@@ -1001,6 +1097,18 @@
           <button class="btn" onclick="resetAll()">初期化する</button>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-title">操作・ショートカット</div>
+        <div class="shortcut-list">
+          <div class="shortcut-item"><kbd>1</kbd>〜<kbd>5</kbd><span>各ページを切り替え</span></div>
+          <div class="shortcut-item"><kbd>Space</kbd><span>タイマー開始／停止（タイマー画面）</span></div>
+          <div class="shortcut-item"><kbd>Enter</kbd><span>追加・編集を確定</span></div>
+          <div class="shortcut-item"><kbd>Esc</kbd><span>その場編集をキャンセル</span></div>
+          <div class="shortcut-item"><kbd>ダブルクリック</kbd><span>日付で予定入力／メモ名変更</span></div>
+          <div class="shortcut-item"><kbd>Tab</kbd><span>メモ欄で字下げ（スペース2つ）</span></div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -1054,12 +1162,19 @@ const relDue = s => {
 const onEnter = (e, fn) => {
   if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) fn();
 };
+function preserveScroll(id, fn) {
+  const el = document.getElementById(id);
+  const top = el ? el.scrollTop : 0;
+  fn();
+  if (el) el.scrollTop = top;
+}
 
 const defaultSettings = () => ({
   theme: 'dark',
   palette: 'duo',
   goalMin: 60,
   sound: true,
+  rainVol: 45,
   showDueOnCal: true,
   fontSize: 'md',
   hideDoneTasks: false,
@@ -1093,6 +1208,8 @@ function normalizeDB(raw) {
     studyLog: raw.studyLog && typeof raw.studyLog === 'object' ? raw.studyLog : {},
     settings: Object.assign(defaultSettings(), raw.settings && typeof raw.settings === 'object' ? raw.settings : {})
   };
+  const rv = Number(out.settings.rainVol);
+  out.settings.rainVol = Number.isFinite(rv) ? Math.max(0, Math.min(100, Math.round(rv))) : 45;
   if (!out.memos.some(m => m.id === out.activeMemoId)) out.activeMemoId = out.memos[0].id;
   return out;
 }
@@ -1100,7 +1217,21 @@ function normalizeDB(raw) {
 let db = normalizeDB((() => {
   try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
 })());
-const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+
+let storageWarned = false;
+const save = () => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    storageWarned = false;
+    return true;
+  } catch {
+    if (!storageWarned) {
+      storageWarned = true;
+      showUndo('保存できませんでした（容量上限などの可能性があります）', null);
+    }
+    return false;
+  }
+};
 
 let lastToday = todayStr();
 let calYear = new Date().getFullYear();
@@ -1128,17 +1259,20 @@ function applyPrefs() {
   document.getElementById('calDueToggleBtn').textContent = s.showDueOnCal ? 'オン' : 'オフ';
   document.getElementById('calDueToggleBtn').classList.toggle('btn-active', s.showDueOnCal);
 
-  // Backup indicator
-  const dot = document.getElementById('backupDot');
+  document.getElementById('rainVol').value = s.rainVol;
+  document.getElementById('rainVolLbl').textContent = `${s.rainVol}%`;
+  if (noiseGain) noiseGain.gain.value = (s.rainVol / 100) * 0.2;
+
+  // Backup status (shown only inside Settings)
   const txt = document.getElementById('lastBackupText');
   if (s.lastBackupAt) {
     const dt = new Date(s.lastBackupAt);
     const days = Math.floor((Date.now() - dt.getTime()) / 86400000);
     txt.textContent = `前回: ${dt.getMonth()+1}/${dt.getDate()}（${days === 0 ? '今日' : days + '日前'}）`;
-    dot.classList.toggle('show', days >= 14);
+    txt.classList.toggle('warn', days >= 14);
   } else {
-    txt.textContent = 'まだバックアップしていません';
-    dot.classList.add('show');
+    txt.textContent = 'まだバックアップしていません（JSONファイルで保存できます）';
+    txt.classList.remove('warn');
   }
 }
 mediaDark.addEventListener('change', () => { if (db.settings.theme === 'auto') applyPrefs(); });
@@ -1166,7 +1300,7 @@ function runUndo() {
   fn();
 }
 
-/* Inline Editor */
+/* Inline Editors (restore element in-place on cancel/no-change to keep scroll position) */
 function startEdit(el, currentVal, onSave) {
   if (el.querySelector('input')) return;
   const inp = document.createElement('input');
@@ -1181,8 +1315,40 @@ function startEdit(el, currentVal, onSave) {
     if (done) return; done = true;
     const next = inp.value.trim();
     if (commit && next && next !== currentVal) onSave(next);
-    else renderAll();
+    else el.textContent = currentVal;
   };
+  inp.addEventListener('click', e => e.stopPropagation());
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); finish(true); }
+    if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+  });
+  inp.addEventListener('blur', () => finish(true));
+}
+
+function startInputEdit(el, type, currentVal, origText, origClass, clsName, onSave, attrs = {}) {
+  if (el.querySelector('input')) return;
+  const inp = document.createElement('input');
+  inp.type = type;
+  inp.className = `inline-edit ${clsName || ''}`.trim();
+  inp.value = currentVal || '';
+  Object.entries(attrs).forEach(([k, v]) => inp.setAttribute(k, v));
+  el.className = 'inline-edit-host';
+  el.textContent = '';
+  el.appendChild(inp);
+  inp.focus();
+  if (type === 'text') inp.select();
+  let done = false;
+  const finish = commit => {
+    if (done) return; done = true;
+    const next = type === 'text' ? inp.value.trim() : inp.value;
+    if (commit && next !== (currentVal || '')) {
+      onSave(next);
+    } else {
+      el.className = origClass;
+      el.textContent = origText;
+    }
+  };
+  inp.addEventListener('click', e => e.stopPropagation());
   inp.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); finish(true); }
     if (e.key === 'Escape') { e.preventDefault(); finish(false); }
@@ -1213,7 +1379,10 @@ function updateClock() {
   clockTimer = setTimeout(updateClock, 60000 - (Date.now() % 60000) + 50);
 }
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) updateClock();
+  if (!document.hidden) {
+    updateClock();
+    syncTimerNow();
+  }
 });
 
 /* Weather SVG Icons & Helpers */
@@ -1226,20 +1395,48 @@ function weatherIcon(code) {
 }
 const fmtTemp = v => v != null && !Number.isNaN(Number(v)) ? `${Math.round(Number(v))}°` : '--';
 const fmtPop = v => v != null && !Number.isNaN(Number(v)) ? `${Math.round(Number(v))}%` : '--';
+const fmtMm = v => {
+  const n = Number(v);
+  if (v == null || Number.isNaN(n) || n < 0.1) return '';
+  return `${n < 10 ? n.toFixed(1) : Math.round(n)}mm`;
+};
 
-function renderWeatherTile(label, code, temp, pop) {
+function fmtWeatherAt(ms) {
+  if (!ms) return '';
+  const dt = new Date(ms);
+  const tStr = `${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+  if (fmt(dt) === todayStr()) return `${tStr}時点`;
+  return `${dt.getMonth()+1}/${dt.getDate()} ${tStr}時点`;
+}
+
+function renderWeatherTile(label, code, temp, pop, precip, showMm) {
   const pNum = pop != null && !Number.isNaN(Number(pop)) ? Math.round(Number(pop)) : null;
+  const mmText = showMm ? fmtMm(precip) : '';
   return `<div class="wd-hr">
     <span class="meta" style="font-size:10.5px;">${label}</span>
     ${weatherIcon(code ?? 0)}
     <span class="wd-hr-t">${fmtTemp(temp)}</span>
     <span class="wd-hr-p ${pNum != null && pNum >= 50 ? 'high' : ''}" title="降水確率">${fmtPop(pop)}</span>
+    ${showMm ? `<span class="wd-hr-mm ${mmText ? 'has' : ''}" title="降水量">${mmText || '&nbsp;'}</span>` : ''}
   </div>`;
 }
 
-function renderWeatherData(raw) {
+function renderWeatherData(raw, fetchedAt, isFallback) {
   const list = Array.isArray(raw) ? raw : [raw];
   const names = ['小山', '久喜'];
+
+  const updEl = document.getElementById('weatherUpdated');
+  if (fetchedAt) {
+    const oldDay = fmt(new Date(fetchedAt)) !== todayStr();
+    const label = fmtWeatherAt(fetchedAt);
+    const suffix = isFallback ? (navigator.onLine ? '・前回取得' : '・オフライン') : '';
+    updEl.textContent = label + suffix;
+    updEl.classList.toggle('stale', Boolean(isFallback || oldDay));
+  } else {
+    updEl.textContent = '';
+    updEl.classList.remove('stale');
+  }
+
   document.getElementById('weatherList').innerHTML = list.slice(0, 2).map((d, i) => {
     const code = d.current?.weather_code ?? d.daily?.weather_code?.[0] ?? 0;
     const desc = WEATHER_MAP[code] || '不明';
@@ -1261,20 +1458,27 @@ function renderWeatherData(raw) {
 
   document.getElementById('weatherDetail').innerHTML = list.slice(0, 2).map((d, i) => {
     const hTimes = d.hourly?.time || [];
-    const curPrefix = (d.current?.time || '').slice(0, 13);
+    const curTime = d.current?.time || '';
+    const baseDay = curTime.slice(0, 10) || todayStr();
+    const curPrefix = curTime.slice(0, 13);
     let idx = hTimes.findIndex(t => t.slice(0, 13) >= curPrefix);
     if (idx < 0) idx = 0;
 
-    const hoursHtml = hTimes.slice(idx, idx + 6).map((t, k) =>
-      renderWeatherTile(
-        `${Number(t.slice(11, 13))}時`,
-        d.hourly?.weather_code?.[idx + k],
-        d.hourly?.temperature_2m?.[idx + k],
-        d.hourly?.precipitation_probability?.[idx + k]
-      )
-    ).join('');
+    const next6 = hTimes.slice(idx, idx + 6).map((t, k) => ({
+      t,
+      code: d.hourly?.weather_code?.[idx + k],
+      temp: d.hourly?.temperature_2m?.[idx + k],
+      pop: d.hourly?.precipitation_probability?.[idx + k],
+      mm: d.hourly?.precipitation?.[idx + k]
+    }));
+    const showMm6 = next6.some(x => fmtMm(x.mm) !== '');
+    const hoursHtml = next6.map(x => {
+      const hr = Number(x.t.slice(11, 13));
+      const label = x.t.slice(0, 10) > baseDay ? `翌${hr}時` : `${hr}時`;
+      return renderWeatherTile(label, x.code, x.temp, x.pop, x.mm, showMm6);
+    }).join('');
 
-    const tmrDate = d.daily?.time?.[1] || offsetDate(todayStr(), 1);
+    const tmrDate = d.daily?.time?.[1] || offsetDate(baseDay, 1);
     const tmrCode = d.daily?.weather_code?.[1];
     const tmrDesc = tmrCode != null ? (WEATHER_MAP[tmrCode] || '不明') : '不明';
     const tmrMax = d.daily?.temperature_2m_max?.[1];
@@ -1282,16 +1486,19 @@ function renderWeatherData(raw) {
     const tmrPop = d.daily?.precipitation_probability_max?.[1];
     const tmrPopNum = tmrPop != null && !Number.isNaN(Number(tmrPop)) ? Math.round(Number(tmrPop)) : null;
 
-    const tmrHtml = ['06', '09', '12', '15', '18', '21'].map(hh => {
+    const tmrSlots = ['06', '09', '12', '15', '18', '21'].map(hh => {
       const ti = hTimes.indexOf(`${tmrDate}T${hh}:00`);
-      if (ti < 0) return '';
-      return renderWeatherTile(
-        `${Number(hh)}時`,
-        d.hourly?.weather_code?.[ti],
-        d.hourly?.temperature_2m?.[ti],
-        d.hourly?.precipitation_probability?.[ti]
-      );
-    }).join('');
+      if (ti < 0) return null;
+      return {
+        label: `${Number(hh)}時`,
+        code: d.hourly?.weather_code?.[ti],
+        temp: d.hourly?.temperature_2m?.[ti],
+        pop: d.hourly?.precipitation_probability?.[ti],
+        mm: d.hourly?.precipitation?.[ti]
+      };
+    }).filter(Boolean);
+    const showMmTmr = tmrSlots.some(x => fmtMm(x.mm) !== '');
+    const tmrHtml = tmrSlots.map(x => renderWeatherTile(x.label, x.code, x.temp, x.pop, x.mm, showMmTmr)).join('');
 
     const d2Date = d.daily?.time?.[2];
     const d2Code = d.daily?.weather_code?.[2];
@@ -1318,7 +1525,7 @@ function renderWeatherData(raw) {
       <div>
         <div class="wd-sec-head">
           <span class="wd-city">${names[i]}・これから6時間</span>
-          <span class="wd-sum">降水確率</span>
+          <span class="wd-sum">${showMm6 ? '降水確率・降水量' : '降水確率'}</span>
         </div>
         <div class="wd-hours">${hoursHtml}</div>
       </div>
@@ -1352,26 +1559,34 @@ function onWeatherBarKey(e) {
 }
 
 async function fetchWeather() {
+  let cachedObj = null;
   try {
-    const cached = localStorage.getItem(WEATHER_CACHE_KEY);
-    if (cached && document.getElementById('weatherDetail').innerHTML === '') {
-      renderWeatherData(JSON.parse(cached).data);
+    const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+    if (raw) {
+      cachedObj = JSON.parse(raw);
+      if (document.getElementById('weatherDetail').innerHTML === '') {
+        renderWeatherData(cachedObj.data, cachedObj.at, false);
+      }
     }
   } catch {}
   try {
     const res = await fetch(WEATHER_URL);
     if (!res.ok) throw new Error();
     const data = await res.json();
-    localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
-    renderWeatherData(data);
+    const at = Date.now();
+    try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ at, data })); } catch {}
+    renderWeatherData(data, at, false);
   } catch {
-    if (!localStorage.getItem(WEATHER_CACHE_KEY)) {
-      document.getElementById('weatherList').innerHTML = '<span class="meta">天気を取得できませんでした</span>';
+    if (cachedObj?.data) {
+      renderWeatherData(cachedObj.data, cachedObj.at, true);
+    } else {
+      document.getElementById('weatherList').innerHTML = `<span class="meta">${navigator.onLine ? '天気を取得できませんでした' : 'オフラインのため天気を取得できません'}</span>`;
+      document.getElementById('weatherUpdated').textContent = '';
     }
   }
 }
 
-/* Ring SVG helper with GTA6-style perpendicular tick */
+/* Ring SVG helper */
 function miniRingSvg(pct, colorVar, iconSvg, iconClass) {
   const r = 18.5, cx = 23, cy = 23, sw = 4;
   const circ = 2 * Math.PI * r;
@@ -1471,7 +1686,7 @@ function toggleSide(open) {
 }
 function toggleCollapse() {
   const c = document.body.classList.toggle('side-collapsed');
-  localStorage.setItem(COLLAPSE_KEY, c ? '1' : '0');
+  try { localStorage.setItem(COLLAPSE_KEY, c ? '1' : '0'); } catch {}
 }
 function go(p, updateHash = true) {
   if (!document.getElementById('p-' + p)) p = 'home';
@@ -1496,7 +1711,7 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ' && activePage === 'timer') { e.preventDefault(); toggleT(); }
 });
 
-/* Timer (Drift-free + GTA6 Ring + Sound/Noise) */
+/* Timer (Drift-free + Ring + Sound/Noise + Mid-session & Manual Log) */
 const T_R = 106, T_CIRC = 2 * Math.PI * T_R;
 const ringFg = document.getElementById('ringFg');
 const ringTick = document.getElementById('ringTick');
@@ -1528,13 +1743,22 @@ function playChime() {
     });
   } catch {}
 }
+function setRainVol(v) {
+  const n = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  db.settings.rainVol = n;
+  document.getElementById('rainVolLbl').textContent = `${n}%`;
+  if (noiseGain) noiseGain.gain.value = (n / 100) * 0.2;
+}
+function saveRainVol() { save(); }
 function toggleNoise() {
   const btn = document.getElementById('noiseBtn');
+  const volWrap = document.getElementById('rainVolWrap');
   if (noiseOn) {
     noiseOn = false;
-    if (noiseNode) { try { noiseNode.stop(); } catch {} noiseNode = null; }
+    if (noiseNode) { try { noiseNode.stop(); } catch {} noiseNode = null; noiseGain = null; }
     btn.textContent = '雨音 オフ';
     btn.classList.remove('btn-active');
+    volWrap.classList.remove('show');
     return;
   }
   try {
@@ -1554,12 +1778,13 @@ function toggleNoise() {
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass'; filter.frequency.value = 520;
     const g = ctx.createGain();
-    g.gain.value = 0.09;
+    g.gain.value = ((db.settings.rainVol ?? 45) / 100) * 0.2;
     src.connect(filter); filter.connect(g); g.connect(ctx.destination);
     src.start();
     noiseNode = src; noiseGain = g; noiseOn = true;
     btn.textContent = '雨音 オン';
     btn.classList.add('btn-active');
+    volWrap.classList.add('show');
   } catch {}
 }
 
@@ -1586,6 +1811,15 @@ function drawT() {
     b.classList.toggle('btn-active', Number(b.dataset.m) * 60 === tBase);
   });
 
+  const elapsedMin = Math.floor((tBase - tRem) / 60);
+  const midBtn = document.getElementById('logMidBtn');
+  if (!tId && tRem > 0 && elapsedMin >= 1) {
+    midBtn.style.display = 'inline-block';
+    midBtn.textContent = `途中を記録 (${elapsedMin}分)`;
+  } else {
+    midBtn.style.display = 'none';
+  }
+
   if (tId) {
     document.title = `${str} · StudyFlow`;
     document.getElementById('navTimerBadge').textContent = str;
@@ -1597,6 +1831,23 @@ function drawT() {
   }
 }
 function stopTimerLoop() { clearInterval(tId); tId = null; tEndAt = null; }
+function syncTimerNow() {
+  if (!tId || !tEndAt) return;
+  const left = Math.max(0, Math.ceil((tEndAt - Date.now()) / 1000));
+  tRem = left;
+  if (left <= 0) {
+    stopTimerLoop();
+    document.getElementById('tBtn').textContent = '開始';
+    const mins = Math.max(1, Math.round(tBase / 60));
+    const d = todayStr();
+    db.studyLog[d] = getStudyMin(d) + mins;
+    save();
+    renderStatus();
+    playChime();
+    showUndo(`${mins}分のタイマーが終了しました`, null);
+  }
+  drawT();
+}
 function setT(m) {
   stopTimerLoop();
   tBase = m * 60; tRem = tBase;
@@ -1626,22 +1877,7 @@ function toggleT() {
   if (tRem <= 0) tRem = tBase;
   tEndAt = Date.now() + tRem * 1000;
   btn.textContent = '停止';
-  tId = setInterval(() => {
-    const left = Math.max(0, Math.ceil((tEndAt - Date.now()) / 1000));
-    tRem = left;
-    if (left <= 0) {
-      stopTimerLoop();
-      btn.textContent = '開始';
-      const mins = Math.max(1, Math.round(tBase / 60));
-      const d = todayStr();
-      db.studyLog[d] = getStudyMin(d) + mins;
-      save();
-      renderStatus();
-      playChime();
-      showUndo(`${mins}分のタイマーが終了しました`, null);
-    }
-    drawT();
-  }, 250);
+  tId = setInterval(syncTimerNow, 250);
   drawT();
 }
 function resetT() {
@@ -1649,6 +1885,34 @@ function resetT() {
   tRem = tBase;
   document.getElementById('tBtn').textContent = '開始';
   drawT();
+}
+function logMidT() {
+  const mins = Math.floor((tBase - tRem) / 60);
+  if (mins < 1) return;
+  const prevRem = tRem;
+  const d = todayStr();
+  db.studyLog[d] = getStudyMin(d) + mins;
+  tRem = tBase;
+  document.getElementById('tBtn').textContent = '開始';
+  save(); renderStatus(); drawT();
+  showUndo(`${mins}分を記録しました`, () => {
+    db.studyLog[d] = Math.max(0, getStudyMin(d) - mins);
+    tRem = prevRem;
+    save(); renderStatus(); drawT();
+  });
+}
+function addManualStudy() {
+  const inp = document.getElementById('manualMin');
+  const mins = Math.round(Number(inp.value));
+  if (!mins || mins < 1 || mins > 600) return;
+  inp.value = '';
+  const d = todayStr();
+  db.studyLog[d] = getStudyMin(d) + mins;
+  save(); renderStatus();
+  showUndo(`${mins}分を追加しました`, () => {
+    db.studyLog[d] = Math.max(0, getStudyMin(d) - mins);
+    save(); renderStatus();
+  });
 }
 
 /* Quick Date Helper */
@@ -1669,33 +1933,44 @@ function toggleHideDone(kind) {
   else { db.settings.hideDoneSubs = !db.settings.hideDoneSubs; save(); renderSubs(); }
 }
 function renderTasks() {
-  const hide = db.settings.hideDoneTasks;
-  document.getElementById('toggleDoneTaskBtn').textContent = hide ? '完了を表示' : '完了を隠す';
-  let list = [...db.tasks];
-  if (hide) list = list.filter(t => !t.done);
-  list.sort((a, b) => a.done - b.done || (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.due || '9999').localeCompare(b.due || '9999'));
-  document.getElementById('taskList').innerHTML = list.map(t => {
-    const rd = relDue(t.due);
-    return `<div class="item-row ${t.done ? 'is-done' : ''}">
-      <div class="item-left">
-        <label class="chk-wrap"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="tToggle(${t.id})" aria-label="完了切り替え"></label>
-        <span class="item-text ${t.done ? 'done-text' : ''}" title="クリックで編集" onclick="editTask(${t.id}, this)">${esc(t.title)}</span>
-      </div>
-      <div class="item-right">
-        <span class="meta ${t.done ? '' : rd.cls}">${esc(rd.label)}</span>
-        <div class="row-actions">
-          <button class="btn-icon ${t.pinned ? 'pin-on' : ''}" onclick="tPin(${t.id})" title="${t.pinned ? 'ピン解除' : '上部に固定'}" aria-label="ピン留め">
-            <svg viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>
-          </button>
-          <button class="btn-icon" onclick="tDel(${t.id})" title="削除" aria-label="削除">✕</button>
+  preserveScroll('taskList', () => {
+    const hide = db.settings.hideDoneTasks;
+    document.getElementById('toggleDoneTaskBtn').textContent = hide ? '完了を表示' : '完了を隠す';
+    let list = [...db.tasks];
+    if (hide) list = list.filter(t => !t.done);
+    list.sort((a, b) => a.done - b.done || (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.due || '9999').localeCompare(b.due || '9999'));
+    document.getElementById('taskList').innerHTML = list.map(t => {
+      const rd = relDue(t.due);
+      const dueHtml = t.due
+        ? `<span class="meta meta-edit ${t.done ? '' : rd.cls}" title="クリックで期限を変更" onclick="editTaskDue(${t.id}, this)">${esc(rd.label)}</span>`
+        : `<span class="meta meta-edit meta-empty" title="期限を設定" onclick="editTaskDue(${t.id}, this)">期限</span>`;
+      return `<div class="item-row ${t.done ? 'is-done' : ''}">
+        <div class="item-left">
+          <label class="chk-wrap"><input type="checkbox" ${t.done ? 'checked' : ''} onchange="tToggle(${t.id})" aria-label="完了切り替え"></label>
+          <span class="item-text ${t.done ? 'done-text' : ''}" title="クリックで編集" onclick="editTask(${t.id}, this)">${esc(t.title)}</span>
         </div>
-      </div>
-    </div>`;
-  }).join('') || `<div class="empty">${hide && db.tasks.length ? '未完了のタスクは片付いています' : 'タスクはまだありません'}</div>`;
+        <div class="item-right">
+          ${dueHtml}
+          <div class="row-actions">
+            <button class="btn-icon ${t.pinned ? 'pin-on' : ''}" onclick="tPin(${t.id})" title="${t.pinned ? 'ピン解除' : '上部に固定'}" aria-label="ピン留め">
+              <svg viewBox="0 0 24 24"><path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>
+            </button>
+            <button class="btn-icon" onclick="tDel(${t.id})" title="削除" aria-label="削除">✕</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('') || `<div class="empty">${hide && db.tasks.length ? '未完了のタスクは片付いています' : 'タスクはまだありません'}</div>`;
+  });
 }
 function editTask(id, el) {
   const t = db.tasks.find(x => x.id === id); if (!t) return;
   startEdit(el, t.title, next => { t.title = next; save(); renderTasks(); renderCal(); });
+}
+function editTaskDue(id, el) {
+  const t = db.tasks.find(x => x.id === id); if (!t) return;
+  startInputEdit(el, 'date', t.due || '', el.textContent, el.className, 'inline-date', next => {
+    t.due = next; save(); renderTasks(); renderCal();
+  });
 }
 function tToggle(id) { const t = db.tasks.find(x => x.id === id); if (t) t.done = !t.done; save(); renderTasks(); renderStatus(); renderCal(); }
 function tPin(id) { const t = db.tasks.find(x => x.id === id); if (t) t.pinned = !t.pinned; save(); renderTasks(); }
@@ -1733,22 +2008,24 @@ function addBag() {
   save(); renderBag();
 }
 function renderBag() {
-  const t = todayStr();
-  const d = document.getElementById('bagDate').value || t;
-  document.getElementById('bagTodayBtn').classList.toggle('btn-active', d === t);
-  document.getElementById('bagTmrBtn').classList.toggle('btn-active', d === offsetDate(t, 1));
-  const list = db.bagsByDate[d] || [];
-  document.getElementById('bagList').innerHTML = list.map((b, i) => `
-    <div class="item-row ${b.done ? 'is-done' : ''}">
-      <div class="item-left">
-        <label class="chk-wrap"><input type="checkbox" ${b.done ? 'checked' : ''} onchange="bToggle('${d}', ${i})" aria-label="準備完了"></label>
-        <span class="item-text ${b.done ? 'done-text' : ''}" title="クリックで編集" onclick="editBag('${d}', ${i}, this)">${esc(b.text)}</span>
+  preserveScroll('bagList', () => {
+    const t = todayStr();
+    const d = document.getElementById('bagDate').value || t;
+    document.getElementById('bagTodayBtn').classList.toggle('btn-active', d === t);
+    document.getElementById('bagTmrBtn').classList.toggle('btn-active', d === offsetDate(t, 1));
+    const list = db.bagsByDate[d] || [];
+    document.getElementById('bagList').innerHTML = list.map((b, i) => `
+      <div class="item-row ${b.done ? 'is-done' : ''}">
+        <div class="item-left">
+          <label class="chk-wrap"><input type="checkbox" ${b.done ? 'checked' : ''} onchange="bToggle('${d}', ${i})" aria-label="準備完了"></label>
+          <span class="item-text ${b.done ? 'done-text' : ''}" title="クリックで編集" onclick="editBag('${d}', ${i}, this)">${esc(b.text)}</span>
+        </div>
+        <div class="row-actions">
+          <button class="btn-icon" onclick="bDel('${d}', ${i})" title="削除" aria-label="削除">✕</button>
+        </div>
       </div>
-      <div class="row-actions">
-        <button class="btn-icon" onclick="bDel('${d}', ${i})" title="削除" aria-label="削除">✕</button>
-      </div>
-    </div>
-  `).join('') || '<div class="empty">この日の持ち物はありません</div>';
+    `).join('') || '<div class="empty">この日の持ち物はありません</div>';
+  });
 }
 function editBag(d, i, el) {
   const b = db.bagsByDate[d]?.[i]; if (!b) return;
@@ -1761,7 +2038,7 @@ function bDel(d, i) {
   showUndo('持ち物を削除しました', () => { (db.bagsByDate[d] ||= []).splice(i, 0, removed); save(); renderBag(); });
 }
 
-/* Calendar */
+/* Calendar & Events */
 function moveMonth(dir) {
   calMonth += dir;
   if (calMonth < 0) { calMonth = 11; calYear--; }
@@ -1776,6 +2053,17 @@ function goThisMonth() {
 function focusCalInput(ds) {
   selDate = ds; renderCal();
   setTimeout(() => document.getElementById('calTitle').focus(), 20);
+}
+function renderEventRow(e) {
+  return `<div class="item-row">
+    <div class="item-left">
+      <span class="meta meta-edit" title="クリックで時間を変更" onclick="editEventTime(${e.id}, this)">${esc(e.time || '--:--')}</span>
+      <span class="item-text" title="クリックで編集" onclick="editEvent(${e.id}, this)">${esc(e.title)}</span>
+    </div>
+    <div class="row-actions">
+      <button class="btn-icon" onclick="eDel(${e.id})" title="削除" aria-label="削除">✕</button>
+    </div>
+  </div>`;
 }
 function renderCal() {
   document.getElementById('calMonthTitle').textContent = `${calYear}年 ${calMonth + 1}月`;
@@ -1806,19 +2094,8 @@ function renderCal() {
 
   document.getElementById('selDateTitle').textContent = `${shortDate(selDate)} (${weekdayOf(selDate)}) の予定`;
   const list = db.events.filter(e => e.date === selDate).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-  document.getElementById('selEventList').innerHTML = list.map(e => `
-    <div class="item-row">
-      <div class="item-left">
-        <span class="meta">${esc(e.time || '--:--')}</span>
-        <span class="item-text" title="クリックで編集" onclick="editEvent(${e.id}, this)">${esc(e.title)}</span>
-      </div>
-      <div class="row-actions">
-        <button class="btn-icon" onclick="eDel(${e.id})" title="削除" aria-label="削除">✕</button>
-      </div>
-    </div>
-  `).join('') || '<div class="empty">予定はまだ空いています</div>';
+  document.getElementById('selEventList').innerHTML = list.map(renderEventRow).join('') || '<div class="empty">予定はまだ空いています</div>';
 
-  // Due items on selected day
   const dueBox = document.getElementById('selDueBox');
   const dueSubs = db.subs.filter(s => s.due === selDate && s.st < 2);
   const dueTasks = db.tasks.filter(t => t.due === selDate && !t.done);
@@ -1832,22 +2109,27 @@ function renderCal() {
   }
 }
 function renderTodayEvents() {
-  const list = db.events.filter(e => e.date === todayStr()).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-  document.getElementById('todayEvents').innerHTML = list.map(e => `
-    <div class="item-row">
-      <div class="item-left">
-        <span class="meta">${esc(e.time || '--:--')}</span>
-        <span class="item-text" title="クリックで編集" onclick="editEvent(${e.id}, this)">${esc(e.title)}</span>
-      </div>
-      <div class="row-actions">
-        <button class="btn-icon" onclick="eDel(${e.id})" title="削除" aria-label="削除">✕</button>
-      </div>
-    </div>
-  `).join('') || '<div class="empty">今日の予定は空いています</div>';
+  preserveScroll('todayEvents', () => {
+    const list = db.events.filter(e => e.date === todayStr()).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    document.getElementById('todayEvents').innerHTML = list.map(renderEventRow).join('') || '<div class="empty">今日の予定は空いています</div>';
+  });
+}
+function addHomeEvent() {
+  const title = document.getElementById('homeEvTitle').value.trim();
+  if (!title) return;
+  db.events.push({ id: Date.now(), date: todayStr(), time: document.getElementById('homeEvTime').value, title });
+  document.getElementById('homeEvTitle').value = '';
+  save(); renderTodayEvents(); renderCal();
 }
 function editEvent(id, el) {
   const e = db.events.find(x => x.id === id); if (!e) return;
   startEdit(el, e.title, next => { e.title = next; save(); renderCal(); renderTodayEvents(); });
+}
+function editEventTime(id, el) {
+  const e = db.events.find(x => x.id === id); if (!e) return;
+  startInputEdit(el, 'time', e.time || '', el.textContent, el.className, 'inline-time', next => {
+    e.time = next; save(); renderCal(); renderTodayEvents();
+  });
 }
 function addEvent() {
   const title = document.getElementById('calTitle').value.trim();
@@ -1883,42 +2165,58 @@ function renderSubs() {
   let sorted = [...db.subs].sort((a, b) => a.st - b.st || (a.due || '9999').localeCompare(b.due || '9999'));
   const shown = hide ? sorted.filter(s => s.st < 2) : sorted;
 
-  document.getElementById('subList').innerHTML = shown.map(s => {
-    const rd = relDue(s.due);
-    return `<div class="item-row ${s.st === 2 ? 'is-done' : ''}">
+  const subDueHtml = (s, done) => s.due
+    ? `<span class="meta meta-edit ${done ? '' : relDue(s.due).cls}" title="クリックで期限を変更" onclick="editSubDue(${s.id}, this)">${esc(relDue(s.due).label)}</span>`
+    : `<span class="meta meta-edit meta-empty" title="期限を設定" onclick="editSubDue(${s.id}, this)">期限</span>`;
+
+  document.getElementById('subList').innerHTML = shown.map(s => `
+    <div class="item-row ${s.st === 2 ? 'is-done' : ''}">
       <div class="item-left">
         <span class="chip s${s.st}" onclick="sCycle(${s.id})">${lbl[s.st]}</span>
-        <span class="sub-subj" title="${esc(s.subj)}">${esc(s.subj)}</span>
+        <span class="sub-subj" title="クリックで教科を変更（${esc(s.subj)}）" onclick="editSubSubj(${s.id}, this)">${esc(s.subj)}</span>
         <span class="item-text ${s.st === 2 ? 'done-text' : ''}" title="クリックで編集" onclick="editSub(${s.id}, this)">${esc(s.title)}</span>
       </div>
       <div class="item-right">
-        <span class="meta ${s.st === 2 ? '' : rd.cls}">${esc(rd.label)}</span>
+        ${subDueHtml(s, s.st === 2)}
         <div class="row-actions">
           <button class="btn-icon" onclick="sDel(${s.id})" title="削除" aria-label="削除">✕</button>
         </div>
       </div>
-    </div>`;
-  }).join('') || '<div class="empty">提出物はありません</div>';
+    </div>
+  `).join('') || '<div class="empty">提出物はありません</div>';
 
-  const allPending = sorted.filter(s => s.st < 2);
-  const homeShown = allPending.slice(0, 5);
-  const extra = allPending.length - homeShown.length;
-  document.getElementById('homeSubList').innerHTML = (homeShown.map(s => {
-    const rd = relDue(s.due);
-    return `<div class="item-row">
-      <div class="item-left">
-        <span class="chip s${s.st}" onclick="sCycle(${s.id})">${lbl[s.st]}</span>
-        <span class="sub-subj" title="${esc(s.subj)}">${esc(s.subj)}</span>
-        <span class="item-text" title="クリックで編集" onclick="editSub(${s.id}, this)">${esc(s.title)}</span>
+  preserveScroll('homeSubList', () => {
+    const allPending = sorted.filter(s => s.st < 2);
+    const homeShown = allPending.slice(0, 5);
+    const extra = allPending.length - homeShown.length;
+    document.getElementById('homeSubList').innerHTML = (homeShown.map(s => `
+      <div class="item-row">
+        <div class="item-left">
+          <span class="chip s${s.st}" onclick="sCycle(${s.id})">${lbl[s.st]}</span>
+          <span class="sub-subj" title="クリックで教科を変更（${esc(s.subj)}）" onclick="editSubSubj(${s.id}, this)">${esc(s.subj)}</span>
+          <span class="item-text" title="クリックで編集" onclick="editSub(${s.id}, this)">${esc(s.title)}</span>
+        </div>
+        ${subDueHtml(s, false)}
       </div>
-      <span class="meta ${rd.cls}">${esc(rd.label)}</span>
-    </div>`;
-  }).join('') + (extra > 0 ? `<div style="padding-top:8px;"><button class="btn-link" onclick="go('sub')">ほか ${extra}件</button></div>` : ''))
-  || '<div class="empty">未完了の提出物はありません</div>';
+    `).join('') + (extra > 0 ? `<div style="padding-top:8px;"><button class="btn-link" onclick="go('sub')">ほか ${extra}件</button></div>` : ''))
+    || '<div class="empty">未完了の提出物はありません</div>';
+  });
 }
 function editSub(id, el) {
   const s = db.subs.find(x => x.id === id); if (!s) return;
   startEdit(el, s.title, next => { s.title = next; save(); renderSubs(); renderCal(); });
+}
+function editSubSubj(id, el) {
+  const s = db.subs.find(x => x.id === id); if (!s) return;
+  startInputEdit(el, 'text', s.subj, el.textContent, el.className, 'inline-subj', next => {
+    s.subj = next || 'その他'; save(); renderSubs(); renderCal();
+  }, { list: 'subjList' });
+}
+function editSubDue(id, el) {
+  const s = db.subs.find(x => x.id === id); if (!s) return;
+  startInputEdit(el, 'date', s.due || '', el.textContent, el.className, 'inline-date', next => {
+    s.due = next; save(); renderSubs(); renderCal();
+  });
 }
 function sCycle(id) {
   const s = db.subs.find(x => x.id === id); if (!s) return;
@@ -1936,13 +2234,28 @@ function sDel(id) {
   showUndo('提出物を削除しました', () => { db.subs.splice(idx, 0, removed); save(); renderSubs(); renderStatus(); renderCal(); });
 }
 
-/* Multi-Memo */
+/* Multi-Memo (with accurate URL extraction & inline tab rename) */
 function getActiveMemo() {
   return db.memos.find(m => m.id === db.activeMemoId) || db.memos[0];
 }
+function extractUrls(text) {
+  const raw = text.match(/https?:\/\/[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+/g) || [];
+  const cleaned = raw.map(u => {
+    let s = u;
+    while (/[.,;:!?'"`>\]}]+$/.test(s)) s = s.replace(/[.,;:!?'"`>\]}]+$/, '');
+    while (s.endsWith(')')) {
+      const opens = (s.match(/\(/g) || []).length;
+      const closes = (s.match(/\)/g) || []).length;
+      if (closes > opens) s = s.slice(0, -1);
+      else break;
+    }
+    return s;
+  }).filter(u => /^https?:\/\/(?:[^\s./?#]+\.[^\s]*|localhost(?::\d+)?)/i.test(u));
+  return [...new Set(cleaned)].slice(0, 6);
+}
 function renderMemoLinks(text) {
   const box = document.getElementById('memoLinks');
-  const urls = [...new Set((text.match(/https?:\/\/[^\s<>'"]+/g) || []))].slice(0, 6);
+  const urls = extractUrls(text);
   if (!urls.length) { box.classList.remove('show'); box.innerHTML = ''; return; }
   box.classList.add('show');
   box.innerHTML = '<span class="meta">リンク</span>' + urls.map(u => {
@@ -1950,21 +2263,41 @@ function renderMemoLinks(text) {
     return `<a class="memo-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
   }).join('');
 }
-function renderMemo() {
+function syncMemoEditor() {
   const active = getActiveMemo();
-  document.getElementById('memoTabs').innerHTML =
-    db.memos.map(m => `<button class="memo-tab ${m.id === active.id ? 'active' : ''}" onclick="selectMemo('${m.id}')" ondblclick="event.stopPropagation(); renameMemo('${m.id}')">
-      <span>${esc(m.title)}</span>
-      ${db.memos.length > 1 ? `<span class="memo-tab-del" onclick="event.stopPropagation(); delMemo('${m.id}')" title="削除">✕</span>` : ''}
-    </button>`).join('') +
-    `<button class="memo-tab" onclick="addMemo()" title="新しいメモ">+ 追加</button>`;
-
   const box = document.getElementById('memoInput');
   box.value = active.body || '';
   document.getElementById('memoSaved').textContent = `${box.value.length}文字・自動保存`;
   renderMemoLinks(box.value);
 }
-function selectMemo(id) { db.activeMemoId = id; save(); renderMemo(); }
+function renderMemo() {
+  const active = getActiveMemo();
+  document.getElementById('memoTabs').innerHTML =
+    db.memos.map(m => {
+      const mid = esc(m.id);
+      return `<div class="memo-tab ${m.id === active.id ? 'active' : ''}" role="tab" tabindex="0" data-mid="${mid}" aria-selected="${m.id === active.id}" onclick="selectMemo('${mid}')" ondblclick="event.stopPropagation(); renameMemo('${mid}')" onkeydown="onMemoTabKey(event, '${mid}')" title="ダブルクリックで名前変更">
+        <span class="memo-tab-title">${esc(m.title)}</span>
+        ${db.memos.length > 1 ? `<button type="button" class="memo-tab-del" onclick="event.stopPropagation(); delMemo('${mid}')" title="削除" aria-label="メモを削除">✕</button>` : ''}
+      </div>`;
+    }).join('') +
+    `<button type="button" class="memo-tab" onclick="addMemo()" title="新しいメモ">+ 追加</button>`;
+  syncMemoEditor();
+}
+function onMemoTabKey(e, id) {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectMemo(id); }
+}
+function selectMemo(id) {
+  if (db.activeMemoId === id) return;
+  db.activeMemoId = id;
+  save();
+  document.querySelectorAll('#memoTabs .memo-tab[data-mid]').forEach(el => {
+    const on = el.dataset.mid === id;
+    el.classList.toggle('active', on);
+    el.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  syncMemoEditor();
+}
 function addMemo() {
   const id = 'm' + Date.now();
   db.memos.push({ id, title: `メモ ${db.memos.length + 1}`, body: '' });
@@ -1973,8 +2306,37 @@ function addMemo() {
 }
 function renameMemo(id) {
   const m = db.memos.find(x => x.id === id); if (!m) return;
-  const next = prompt('メモの名前', m.title);
-  if (next && next.trim()) { m.title = next.trim().slice(0, 20); save(); renderMemo(); }
+  const tab = [...document.querySelectorAll('#memoTabs .memo-tab[data-mid]')].find(el => el.dataset.mid === id);
+  const span = tab?.querySelector('.memo-tab-title');
+  if (!span || span.querySelector('input')) return;
+  const orig = m.title;
+  const inp = document.createElement('input');
+  inp.className = 'memo-tab-input';
+  inp.value = orig;
+  inp.maxLength = 20;
+  span.textContent = '';
+  span.appendChild(inp);
+  inp.focus();
+  inp.select();
+  let done = false;
+  const finish = commit => {
+    if (done) return; done = true;
+    const next = inp.value.trim().slice(0, 20);
+    if (commit && next && next !== orig) {
+      m.title = next;
+      save();
+      span.textContent = next;
+    } else {
+      span.textContent = orig;
+    }
+  };
+  inp.addEventListener('click', e => e.stopPropagation());
+  inp.addEventListener('dblclick', e => e.stopPropagation());
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); finish(true); }
+    if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+  });
+  inp.addEventListener('blur', () => finish(true));
 }
 function delMemo(id) {
   if (db.memos.length <= 1) return;
@@ -2008,10 +2370,14 @@ function onMemoKey(e) {
 function exportJson() {
   db.settings.lastBackupAt = new Date().toISOString();
   save(); applyPrefs();
+  const url = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+  a.href = url;
   a.download = `studyflow_${todayStr()}.json`;
+  document.body.appendChild(a);
   a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function importJson(e) {
   const f = e.target.files[0]; if (!f) return;
@@ -2071,7 +2437,9 @@ function renderAll() {
 }
 
 /* Init */
-if (localStorage.getItem(COLLAPSE_KEY) === '1') document.body.classList.add('side-collapsed');
+try {
+  if (localStorage.getItem(COLLAPSE_KEY) === '1') document.body.classList.add('side-collapsed');
+} catch {}
 document.getElementById('taskDue').value = todayStr();
 document.getElementById('subDue').value = todayStr();
 document.getElementById('bagDate').value = todayStr();
